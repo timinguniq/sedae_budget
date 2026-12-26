@@ -155,4 +155,43 @@ void main() {
     expect((await repo.signOut()).failureOrNull, isNull);
     expect(tokens.token, isNull);
   });
+
+  group('deleteAccount', () {
+    test('서버의 계정을 지우고 이 기기의 토큰도 지운다. 만료로 알리지 않는다', () async {
+      await server.seed(profile: noIncomeProfile);
+      final old = tokens.token;
+      var expired = 0;
+      repo.sessionExpired.listen((_) => expired++);
+
+      expect((await repo.deleteAccount()).failureOrNull, isNull);
+
+      expect(tokens.token, isNull);
+      expect(expired, 0);
+      await server.signIn(AuthProvider.kakao);
+      expect(tokens.token, isNot(old));
+      expect((await server.profiles.current()).unwrap(), isNull);
+    });
+
+    // 로그아웃과 다르다: 서버에서 지우지 못했으면 계정이 남아 있으므로 로그인도 그대로다.
+    test('서버가 지우지 못하면 그 실패를 돌려주고 토큰은 그대로다', () async {
+      await server.signIn(AuthProvider.kakao);
+      final saved = tokens.token;
+      for (final reason in [FailureReason.offline, FailureReason.server]) {
+        server.faults.fail('DELETE', '/v1/me', reason: reason, times: 1);
+        expect((await repo.deleteAccount()).failureOrNull?.reason, reason);
+        expect(tokens.token, saved);
+      }
+      expect((await repo.currentUser()).unwrap(), testUser);
+    });
+
+    // 계정은 이미 없다. 남은 토큰은 서버가 거부하므로 다음에 켤 때 지워진다.
+    test('계정을 지운 뒤 기기의 토큰을 못 지워도 성공이다', () async {
+      await server.signIn(AuthProvider.kakao);
+      tokens.failClear = true;
+      expect((await repo.deleteAccount()).failureOrNull, isNull);
+      tokens.failClear = false;
+      expect((await repo.currentUser()).unwrap(), isNull);
+      expect(tokens.token, isNull);
+    });
+  });
 }

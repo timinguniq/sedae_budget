@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sedae_budget/entity/entity.dart';
 import 'package:sedae_budget/presentation/widget/common/failure_message.dart';
 
-/// 화면이 사용자 동작(저장·삭제·로그인·로그아웃)을 실행하는 유일한 방법.
+/// 화면이 사용자 동작(저장·삭제·로그인·로그아웃·탈퇴)을 실행하는 유일한 방법.
 ///
 /// 누르면 한 번만 보낸다: 응답을 기다리는 동안([busy]) 다시 누른 것은(다시 그리기 전에 두 번 눌린 것도) 무시한다.
 /// 응답이 왔을 때 화면이 닫혔으면 아무것도 하지 않는다. 실패면 [failureMessage] 문구를 스낵바로 보여주고,

@@ -108,6 +108,7 @@ void apiContract(ContractTarget Function() target) {
     test('로그인 뒤의 모든 경로는 토큰이 필요하다', () async {
       final unauthed = [
         ('POST', '/v1/auth/logout'),
+        ('DELETE', '/v1/me'),
         ('GET', '/v1/me/profile'),
         ('GET', '/v1/transactions'),
         ('PUT', '/v1/transactions/t1'),
@@ -562,6 +563,60 @@ void apiContract(ContractTarget Function() target) {
       token: google,
     );
     expect(sameName.status, 201);
+  });
+
+  group('회원 탈퇴', () {
+    /// [token]의 사용자에게 프로필·사용자 카테고리·거래를 하나씩 만든다.
+    Future<void> fill(String token) async {
+      for (final (path, body) in [
+        ('/v1/me/profile', {'ageGroup': 'thirties', 'monthlyIncome': 1}),
+        ('/v1/categories/c1', {'name': '반려식물', 'baseCategoryId': 19}),
+        ('/v1/transactions/t1', expense(customCategoryId: 'c1')),
+      ]) {
+        final res = await api.send('PUT', path, body: body, token: token);
+        expect(res.status, anyOf(200, 201), reason: path);
+      }
+    }
+
+    /// [token]의 사용자가 가진 것: (프로필 상태코드, 사용자 카테고리 수, 거래 수).
+    Future<(int, int, int)> owned(String token) async => (
+      (await api.send('GET', '/v1/me/profile', token: token)).status,
+      (await api.send('GET', '/v1/categories', token: token)).list.length,
+      (await api.send(
+        'GET',
+        '/v1/transactions',
+        query: september,
+        token: token,
+      )).list.length,
+    );
+
+    test('204이고, 그 사용자가 모든 기기에서 받은 토큰을 더 쓸 수 없다', () async {
+      final phone = await api.login('kakao');
+      final tablet = await api.login('kakao');
+      expect((await api.send('DELETE', '/v1/me', token: phone)).status, 204);
+      for (final token in [phone, tablet]) {
+        expect((await api.send('GET', '/v1/me', token: token)).status, 401);
+      }
+    });
+
+    test('같은 소셜 계정으로 다시 로그인하면 프로필·사용자 카테고리·거래가 없는 새 계정이다', () async {
+      final old = await api.login('kakao');
+      await fill(old);
+      expect(await owned(old), (200, 1, 1));
+
+      await api.send('DELETE', '/v1/me', token: old);
+
+      expect(await owned(await api.login('kakao')), (404, 0, 0));
+    });
+
+    test('다른 사용자의 토큰과 데이터는 그대로다', () async {
+      final google = await api.login('google');
+      await fill(google);
+
+      await api.send('DELETE', '/v1/me', token: await api.login('kakao'));
+
+      expect(await owned(google), (200, 1, 1));
+    });
   });
 
   test('없는 경로는 404 NOT_FOUND', () async {

@@ -15,6 +15,8 @@ import 'package:sedae_budget/presentation/page/login/login.view_model.dart';
 import 'package:sedae_budget/presentation/page/onboarding/onboarding_flow.page.dart';
 import 'package:sedae_budget/presentation/page/onboarding/profile.view_model.dart';
 import 'package:sedae_budget/presentation/page/report/report.page.dart';
+import 'package:sedae_budget/presentation/page/setting/account_delete.page.dart';
+import 'package:sedae_budget/presentation/page/setting/account_deleted.page.dart';
 import 'package:sedae_budget/presentation/page/setting/profile_edit.page.dart';
 import 'package:sedae_budget/presentation/presentation.dart';
 
@@ -107,6 +109,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: RoutePath.profileEdit.path,
         builder: (_, _) => const ProfileEditPage(),
+      ),
+      GoRoute(
+        path: RoutePath.accountDelete.path,
+        builder: (_, _) => const AccountDeletePage(),
+      ),
+      GoRoute(
+        path: RoutePath.accountDeleted.path,
+        builder: (_, _) => const AccountDeletedPage(),
       ),
       GoRoute(path: RoutePath.login.path, builder: (_, _) => const LoginPage()),
       GoRoute(

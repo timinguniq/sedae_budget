@@ -14,6 +14,11 @@ abstract class AuthRepository {
   /// 기기에서 토큰을 지우지 못하면 [Result.failure]이고 로그인 상태는 그대로다.
   Future<Result<void>> signOut();
 
+  /// 회원 탈퇴: 서버의 계정과 데이터를 지우고 이 기기의 세션도 끝낸다. 되돌릴 수 없다.
+  /// 서버가 지우지 못하면 [Result.failure]이고 로그인 상태는 그대로다. 서버에서 지웠으면 기기에서 토큰을
+  /// 지우지 못해도 성공이다(남은 토큰은 서버가 거부한다).
+  Future<Result<void>> deleteAccount();
+
   /// 세션이 끝났다: 서버가 저장된 토큰을 거부했다(토큰 만료·폐기). 앱을 켤 때 세션을 확인하다가도, 쓰는 중에도
   /// 알린다. 쓰는 중에 기기에서 세션을 읽지 못해도 같다. 알릴 때는 로컬 토큰 지우기를 이미 시도했다.
   Stream<void> get sessionExpired;

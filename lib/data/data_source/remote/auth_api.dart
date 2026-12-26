@@ -20,4 +20,8 @@ abstract class AuthApi {
 
   @GET(ApiPath.me)
   Future<AuthUserDto> me();
+
+  /// 회원 탈퇴. 계정과 그 사용자의 데이터를 바로 지운다.
+  @DELETE(ApiPath.me)
+  Future<void> deleteMe();
 }

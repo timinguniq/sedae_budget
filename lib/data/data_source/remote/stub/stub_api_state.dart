@@ -23,6 +23,12 @@ class StubApiState {
   /// [user]의 데이터. 처음 보는 사용자면 빈 데이터를 만든다.
   StubUserData of(String user) => _users.putIfAbsent(user, StubUserData.new);
 
+  /// [user]의 데이터를 지운다. 다시 로그인하면 빈 데이터로 시작한다.
+  void remove(String user) => _users.remove(user);
+
+  /// 지운 [user]의 데이터를 [data]로 되돌린다(지운 것을 저장하지 못했을 때).
+  void restore(String user, StubUserData data) => _users[user] = data;
+
   /// 기기에 저장할 문자열.
   String encode() => jsonEncode({
     'version': version,

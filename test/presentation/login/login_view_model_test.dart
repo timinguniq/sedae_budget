@@ -101,4 +101,53 @@ void main() {
 
     expect(await c.read(authProvider.future), testUser);
   });
+
+  test('탈퇴하면 로그아웃되고 탈퇴했음을 남긴다. 확인하면 지운다', () async {
+    final server = await _signedIn();
+    final c = fakeContainer(server: server);
+    await c.read(authProvider.future);
+    expect(c.read(accountDeletedProvider), isFalse);
+
+    final res = await c.read(authProvider.notifier).deleteAccount();
+
+    expect(res.failureOrNull, isNull);
+    expect(c.read(authProvider), const AsyncData<AuthUser?>(null));
+    expect(c.read(accountDeletedProvider), isTrue);
+    expect(c.read(sessionExpiredProvider), isFalse);
+
+    c.read(accountDeletedProvider.notifier).clear();
+    expect(c.read(accountDeletedProvider), isFalse);
+  });
+
+  // 서버가 계정을 지운 직후 다른 요청이 먼저 401을 받으면 만료로 알려진다. 탈퇴한 것이지 만료가 아니다.
+  test('탈퇴 응답보다 만료가 먼저 와도, 탈퇴하면 만료 표시가 지워진다', () async {
+    final server = await _signedIn();
+    final reply = server.faults.hold('DELETE', '/v1/me');
+    final c = fakeContainer(server: server);
+    await c.read(authProvider.future);
+    final deleting = c.read(authProvider.notifier).deleteAccount();
+    await pumpEventQueue(); // 탈퇴 요청이 지금 토큰을 달고 떠난다
+    await server.expireSession();
+    await Future<void>.delayed(Duration.zero);
+    expect(c.read(sessionExpiredProvider), isTrue);
+
+    reply.complete();
+    expect((await deleting).failureOrNull, isNull);
+
+    expect(c.read(accountDeletedProvider), isTrue);
+    expect(c.read(sessionExpiredProvider), isFalse);
+  });
+
+  test('탈퇴하지 못하면 로그인 상태로 두고 실패를 돌려준다', () async {
+    final server = await _signedIn();
+    server.faults.fail('DELETE', '/v1/me');
+    final c = fakeContainer(server: server);
+    await c.read(authProvider.future);
+
+    final res = await c.read(authProvider.notifier).deleteAccount();
+
+    expect(res.failureOrNull?.reason, FailureReason.offline);
+    expect(c.read(authProvider).value, testUser);
+    expect(c.read(accountDeletedProvider), isFalse);
+  });
 }
