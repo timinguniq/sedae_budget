@@ -57,13 +57,17 @@ class _State extends ConsumerState<TransactionEditPage> with UserActionRunner {
   ) => runAction(action, request, onSuccess: (_) => context.popOrHome());
 
   /// 방금 만든 카테고리를 바로 선택한다(이 지출을 분류하려고 만든 것이므로).
+  /// 저장·삭제 응답을 기다리는 중이면 열지 않는다(위에 창이 떠 있으면 응답이 와도 화면이 닫히지 않는다).
   Future<void> _addCategory() async {
+    if (busy) return;
     final created = await CategoryEditSheet.show(context);
     if (created == null || !mounted) return;
     setState(() => _draft = _draft.pickCustom(created));
   }
 
+  /// [_addCategory]처럼 응답을 기다리는 중이면 열지 않는다.
   Future<void> _pickDate() async {
+    if (busy) return;
     final today = ref.read(selectedMonthProvider.notifier).today;
     final picked = await showDatePicker(
       context: context,

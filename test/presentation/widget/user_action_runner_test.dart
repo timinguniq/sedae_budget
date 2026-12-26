@@ -166,4 +166,63 @@ void main() {
     expect(find.byType(SnackBar), findsNothing);
     expect(t.takeException(), isNull);
   });
+
+  /// [host]를 다른 화면(BASE) 위에 push로 연 화면으로 띄운다.
+  Future<NavigatorState> pumpPushed(WidgetTester t, _Host host) async {
+    await t.pumpWidget(const MaterialApp(home: Scaffold(body: Text('BASE'))));
+    final navigator = t.state<NavigatorState>(find.byType(Navigator));
+    navigator.push(
+      MaterialPageRoute<void>(builder: (_) => Scaffold(body: host)),
+    );
+    await t.pumpAndSettle();
+    return navigator;
+  }
+
+  // 닫히는 애니메이션 동안은 화면이 아직 남아 있다(mounted). 이전에는 이때 온 응답이 다음 단계(화면 닫기)를 불러
+  // 아래 화면까지 닫았다.
+  testWidgets('화면이 닫히는 중에 성공이 오면 다음 단계를 부르지 않는다', (t) async {
+    final request = _Request();
+    final done = <int>[];
+    final navigator = await pumpPushed(t, _Host(request, onSuccess: done.add));
+    await t.tap(_button);
+    await t.pump();
+
+    navigator.pop();
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 50));
+    expect(_button, findsOneWidget); // 아직 닫히는 중이다
+    request.reply.complete(const Result.success(1));
+    await t.pumpAndSettle();
+
+    expect(done, isEmpty);
+    expect(find.text('BASE'), findsOneWidget);
+  });
+
+  // 이전에는 다음 단계(화면 닫기)가 맨 위의 창을 닫았다. 점검 안내창이면 읽기도 전에 앱이 끝났다.
+  testWidgets('위에 다른 창이 떠 있을 때 성공이 오면 다음 단계를 부르지 않고, 창이 닫힌 뒤 다시 보낼 수 있다', (
+    t,
+  ) async {
+    final first = _Request();
+    final done = <int>[];
+    await _pump(t, _Host(first, onSuccess: done.add));
+    await t.tap(_button);
+    await t.pump();
+    showDialog<void>(
+      context: t.element(_button),
+      builder: (_) => const Text('안내'),
+    ).ignore();
+    await t.pumpAndSettle();
+
+    first.reply.complete(const Result.success(1));
+    await t.pumpAndSettle();
+    expect(done, isEmpty);
+    expect(find.text('안내'), findsOneWidget);
+
+    t.state<NavigatorState>(find.byType(Navigator)).pop();
+    await t.pumpAndSettle();
+    await t.tap(_button);
+    await t.pumpAndSettle();
+    expect(first.calls, 2);
+    expect(done, [1]);
+  });
 }
