@@ -1,6 +1,6 @@
 part of 'custom_route.dart';
 
-/// 앱이 어디로 가야 하는지 정하는 세션 상태. 인증·프로필 provider 값으로만 정해진다.
+/// 앱이 어디로 가야 하는지 정하는 세션 상태. 인증·프로필·탈퇴 provider 값으로만 정해진다.
 enum SessionGate {
   /// 인증·프로필을 확인하는 중.
   checking,
@@ -8,14 +8,19 @@ enum SessionGate {
   /// 확인하지 못했다(서버에 닿지 못함 등). 로그아웃·프로필 없음으로 보지 않는다.
   unreachable,
 
+  /// 방금 탈퇴했고 완료를 아직 확인하지 않았다. 확인하면 로그아웃이 된다.
+  accountDeleted,
+
   signedOut,
   needsProfile,
   ready;
 
   static SessionGate of(
     AsyncValue<AuthUser?> auth,
-    AsyncValue<UserProfile?> profile,
-  ) {
+    AsyncValue<UserProfile?> profile, {
+    bool accountDeleted = false,
+  }) {
+    if (accountDeleted) return SessionGate.accountDeleted;
     if (auth.isLoading) return checking;
     if (auth.hasError) return unreachable;
     if (auth.value == null) return signedOut;
@@ -26,8 +31,11 @@ enum SessionGate {
 }
 
 final sessionGateProvider = Provider<SessionGate>(
-  (ref) =>
-      SessionGate.of(ref.watch(authProvider), ref.watch(userProfileProvider)),
+  (ref) => SessionGate.of(
+    ref.watch(authProvider),
+    ref.watch(userProfileProvider),
+    accountDeleted: ref.watch(accountDeletedProvider),
+  ),
 );
 
 /// 세션이 준비되기 전에만 머무는 화면들.
@@ -35,6 +43,7 @@ final _gatePaths = {
   RoutePath.login.path,
   RoutePath.onboarding.path,
   RoutePath.unreachable.path,
+  RoutePath.accountDeleted.path,
 };
 
 /// 가드 면제 화면들.
@@ -50,6 +59,7 @@ String? sessionRedirect(SessionGate gate, String location) {
   final required = switch (gate) {
     SessionGate.checking || SessionGate.ready => null,
     SessionGate.unreachable => RoutePath.unreachable.path,
+    SessionGate.accountDeleted => RoutePath.accountDeleted.path,
     SessionGate.signedOut => RoutePath.login.path,
     SessionGate.needsProfile => RoutePath.onboarding.path,
   };

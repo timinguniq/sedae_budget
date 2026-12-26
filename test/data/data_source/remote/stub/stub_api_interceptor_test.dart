@@ -128,6 +128,36 @@ void main() {
     expect((await after.send('GET', '/v1/me', token: kept)).status, 200);
   });
 
+  test('탈퇴는 다시 켜도 남고, 저장하지 못한 탈퇴는 500이며 데이터와 토큰이 그대로다', () async {
+    final store = _MemStore();
+    final before = _client(StubApiInterceptor(store: store));
+    final phone = await before.login('kakao');
+    final tablet = await before.login('kakao');
+    await before.send('PUT', '/v1/transactions/t1', body: _tx, token: phone);
+    Future<List<dynamic>> transactions(
+      ContractClient api,
+      String token,
+    ) async => (await api.send(
+      'GET',
+      '/v1/transactions',
+      query: _september,
+      token: token,
+    )).list;
+
+    store.failSave = true;
+    expect((await before.send('DELETE', '/v1/me', token: phone)).status, 500);
+    expect(await transactions(before, phone), hasLength(1));
+    expect(await transactions(before, tablet), hasLength(1));
+
+    store.failSave = false;
+    expect((await before.send('DELETE', '/v1/me', token: phone)).status, 204);
+
+    final after = _client(StubApiInterceptor(store: store));
+    expect((await after.send('GET', '/v1/me', token: phone)).status, 401);
+    expect((await after.send('GET', '/v1/me', token: tablet)).status, 401);
+    expect(await transactions(after, await after.login('kakao')), isEmpty);
+  });
+
   // 준 토큰만 받는다. 로그인마다 새 토큰을 주기 전에 저장된 예전 형식 토큰도 준 적 없는 토큰이라, 한 번
   // 만료로 끝나고 다시 로그인하면 된다(데이터는 사용자별로 남아 있다).
   test(

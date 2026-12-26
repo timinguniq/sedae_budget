@@ -23,6 +23,12 @@ enum RoutePath {
   /// 프로필(나이대·월 소득) 수정 (설정의 프로필 카드에서 push)
   profileEdit('/setting/profile'),
 
+  /// 회원 탈퇴 안내 (설정에서 push)
+  accountDelete('/setting/account-delete'),
+
+  /// 회원 탈퇴 완료 — 확인하면 로그인
+  accountDeleted('/account-deleted'),
+
   login('/login'),
 
   /// 이용약관 · 개인정보처리방침 (설정·로그인 화면에서 push)

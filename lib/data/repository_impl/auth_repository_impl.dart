@@ -63,4 +63,13 @@ class AuthRepositoryImpl implements AuthRepository {
       }
     },
   );
+
+  @override
+  Future<Result<void>> deleteAccount() async {
+    final res = await guardApi(_api.deleteMe);
+    if (res.failureOrNull != null) return res;
+    // 계정은 이미 없다. 기기에서 토큰을 못 지워도(Session이 로그를 남긴다) 서버가 그 토큰을 거부한다.
+    await _session.end();
+    return res;
+  }
 }

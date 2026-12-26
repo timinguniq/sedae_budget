@@ -42,6 +42,7 @@ void main() {
     expect(find.byKey(const Key('category-manage-tile')), findsOneWidget);
     expect(find.text('v1.0.0'), findsOneWidget); // 설치된 앱 버전
     expect(find.text('로그아웃'), findsNothing); // 로그아웃 상태
+    expect(find.text('회원 탈퇴'), findsNothing);
 
     await tester.tap(find.text('다크'));
     await tester.settle();
@@ -117,6 +118,10 @@ void main() {
     expect(find.byType(LogoutButton), findsOneWidget);
     expect(find.text('로그아웃'), findsOneWidget);
     expect(find.text('네이버'), findsOneWidget); // provider 배지
+    expect(
+      tester.getTopLeft(find.text('회원 탈퇴')).dy,
+      greaterThan(tester.getBottomLeft(find.byType(LogoutButton)).dy),
+    ); // 로그아웃 아래
   });
 
   testWidgets('기기에서 토큰을 지우지 못하면 로그인 상태로 두고 이유를 알린다', (tester) async {

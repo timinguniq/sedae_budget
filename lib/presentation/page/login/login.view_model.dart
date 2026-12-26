@@ -35,6 +35,18 @@ class AuthNotifier extends AsyncNotifier<AuthUser?> {
     return res;
   }
 
+  /// 회원 탈퇴. 성공하면 로그아웃 상태가 되고 [accountDeletedProvider]에 남긴다(세션 게이트가 완료 화면으로
+  /// 보낸다). 실패하면 로그인 상태로 두고 실패를 돌려준다(화면이 문구를 띄운다).
+  Future<Result<void>> deleteAccount() async {
+    final res = await _auth.deleteAccount();
+    if (res.failureOrNull != null) return res;
+    ref.read(sessionExpiredProvider.notifier).clear();
+    // 로그아웃보다 먼저 남긴다. 게이트가 로그인 화면을 거치지 않게.
+    ref.read(accountDeletedProvider.notifier).mark();
+    state = const AsyncData(null);
+    return res;
+  }
+
   /// 세션을 확인하지 못했을 때 다시 확인한다.
   void retry() => ref.invalidateSelf();
 
@@ -61,4 +73,17 @@ class SessionExpiredNotifier extends Notifier<bool> {
 
 final sessionExpiredProvider = NotifierProvider<SessionExpiredNotifier, bool>(
   SessionExpiredNotifier.new,
+);
+
+/// 방금 탈퇴했고 사용자가 아직 완료 화면을 확인하지 않았는지. 앱을 다시 켜면 남지 않는다.
+class AccountDeletedNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void mark() => state = true;
+  void clear() => state = false;
+}
+
+final accountDeletedProvider = NotifierProvider<AccountDeletedNotifier, bool>(
+  AccountDeletedNotifier.new,
 );

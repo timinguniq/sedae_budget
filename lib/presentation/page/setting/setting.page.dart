@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sedae_budget/entity/entity.dart';
 import 'package:sedae_budget/presentation/page/legal/legal_content.dart';
+import 'package:sedae_budget/presentation/page/login/login.view_model.dart';
 import 'package:sedae_budget/presentation/presentation.dart';
 import 'package:sedae_budget/theme/theme.dart';
 
@@ -68,6 +69,8 @@ class SettingPage extends ConsumerWidget {
                 ),
                 const SizedBox(height: 18),
                 const LogoutButton(),
+                const SizedBox(height: 6),
+                const _AccountDeleteLink(),
               ],
             ),
           ),
@@ -98,4 +101,29 @@ class SettingPage extends ConsumerWidget {
     padding: const EdgeInsets.symmetric(horizontal: 17),
     child: Container(height: 1, color: context.color.line.alternative),
   );
+}
+
+/// 맨 아래의 회원 탈퇴 링크(500·12.5 밑줄). [LogoutButton]처럼 로그인 상태일 때만 표시.
+class _AccountDeleteLink extends ConsumerWidget {
+  const _AccountDeleteLink();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(authProvider).value == null) return const SizedBox.shrink();
+    final color = context.color.label.alternative;
+    return Center(
+      child: TextButton(
+        onPressed: () => context.push(RoutePath.accountDelete.path),
+        child: Text(
+          '회원 탈퇴',
+          style: context.typo.caption1W500.copyWith(
+            fontSize: 12.5,
+            color: color,
+            decoration: TextDecoration.underline,
+            decorationColor: color,
+          ),
+        ),
+      ),
+    );
+  }
 }

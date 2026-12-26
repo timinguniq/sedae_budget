@@ -18,6 +18,7 @@ typedef _Json = Map<String, dynamic>;
 ///
 /// - 로그인할 때마다 새 토큰 `stub.<provider>.<무작위>`을 주고 기억한다. 준 토큰만 받고(바꾼 토큰은 401),
 ///   로그아웃하면 그 토큰을 잊는다(다시 쓰면 401). 사용자는 토큰의 provider로 복원한다.
+///   탈퇴하면 그 사용자의 데이터와 토큰을 모두 잊는다.
 /// - 프로필·거래·사용자 카테고리는 [StubApiState]에 사용자별로 보관하고 [StubStateStore]가 있으면 영속화한다.
 ///   저장된 상태의 못 읽는 부분은 버리고 나머지로 답한다(앱이 저장 형식 때문에 갇히지 않게).
 /// - 실제 서버 응답처럼 뒤따르는 응답·오류 인터셉터를 거친다(세션 인터셉터가 401을 본다).
@@ -106,6 +107,10 @@ class StubApiInterceptor extends Interceptor {
       return (204, null);
     }
     if (m == 'GET' && p == ApiPath.me) return (200, _user(provider));
+    if (m == 'DELETE' && p == ApiPath.me) {
+      await _deleteAccount(provider, userData);
+      return (204, null);
+    }
     if (p == ApiPath.profile) return _profile(userData, m, o.data);
     if (m == 'GET' && p == ApiPath.transactions) {
       return (200, _listTx(userData, o.queryParameters));
@@ -154,6 +159,24 @@ class StubApiInterceptor extends Interceptor {
       () => _state.activeTokens.remove(token),
     );
     return {'accessToken': token, 'user': _user(provider)};
+  }
+
+  /// [provider] 사용자의 데이터와, 모든 기기에서 받은 토큰을 지운다.
+  Future<void> _deleteAccount(
+    AuthProvider provider,
+    StubUserData userData,
+  ) async {
+    final tokens = _state.activeTokens
+        .where((t) => t.startsWith('$_tokenPrefix${provider.name}.'))
+        .toList();
+    await _commitState(
+      () => _state
+        ..remove(provider.name)
+        ..activeTokens.removeAll(tokens),
+      () => _state
+        ..restore(provider.name, userData)
+        ..activeTokens.addAll(tokens),
+    );
   }
 
   /// 요청의 Bearer 토큰. 없으면 401.
@@ -428,7 +451,7 @@ class StubApiInterceptor extends Interceptor {
     if (raw != null) _state.decode(raw);
   }
 
-  /// 사용자 데이터 밖의 상태(준 토큰)를 [change]로 바꾸고 기기에 저장한다. 저장하지 못하면 [undo]하고 던진다.
+  /// 사용자 데이터 밖의 상태(준 토큰, 탈퇴)를 [change]로 바꾸고 기기에 저장한다. 저장하지 못하면 [undo]하고 던진다.
   Future<void> _commitState(
     void Function() change,
     void Function() undo,

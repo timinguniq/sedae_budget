@@ -42,6 +42,19 @@ void main() {
     test('사용자와 프로필이 있으면 준비됨', () {
       expect(SessionGate.of(user, profile), SessionGate.ready);
     });
+    // 탈퇴하면 로그아웃 상태이기도 하다. 완료를 확인하기 전에 로그인 화면으로 보내지 않는다.
+    test('탈퇴를 마치고 확인하기 전이면 인증·프로필과 상관없이 탈퇴함', () {
+      for (final (auth, saved) in [
+        (noUser, noProfile),
+        (user, profile),
+        (const AsyncLoading<AuthUser?>(), const AsyncLoading<UserProfile?>()),
+      ]) {
+        expect(
+          SessionGate.of(auth, saved, accountDeleted: true),
+          SessionGate.accountDeleted,
+        );
+      }
+    });
   });
 
   group('sessionRedirect', () {
@@ -77,8 +90,22 @@ void main() {
       expect(go(SessionGate.needsProfile, '/budget'), '/onboarding');
       expect(go(SessionGate.needsProfile, '/onboarding'), isNull);
     });
+    test('탈퇴함 → /account-deleted (이미 있으면 유지)', () {
+      expect(
+        go(SessionGate.accountDeleted, '/setting/account-delete'),
+        '/account-deleted',
+      );
+      expect(go(SessionGate.accountDeleted, '/login'), '/account-deleted');
+      expect(go(SessionGate.accountDeleted, '/account-deleted'), isNull);
+      expect(go(SessionGate.signedOut, '/account-deleted'), '/login');
+    });
     test('준비됨 + 게이트 화면 → 홈', () {
-      for (final gate in ['/login', '/onboarding', '/unreachable']) {
+      for (final gate in [
+        '/login',
+        '/onboarding',
+        '/unreachable',
+        '/account-deleted',
+      ]) {
         expect(go(SessionGate.ready, gate), '/budget', reason: gate);
       }
     });
