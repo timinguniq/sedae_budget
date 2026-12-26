@@ -76,10 +76,18 @@ class SummaryHeroCard extends StatelessWidget {
                 ],
                 if ((income, balance) case (final income?, final balance?)) ...[
                   const SizedBox(height: 10),
-                  Text(
-                    '소득 ${WonText.full.of(income)} · 잔액 ${WonText.full.of(balance)}',
-                    style: context.typo.caption1W500.copyWith(
-                      color: white.withValues(alpha: 0.85),
+                  // 마스코트가 가리는 48과 여백 6을 뺀 자리에 맞춰 줄인다. 겹치면 흰 글자가 안 읽힌다.
+                  Padding(
+                    padding: const EdgeInsets.only(right: 54),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        '소득 ${WonText.full.of(income)} · 잔액 ${WonText.full.of(balance)}',
+                        style: context.typo.caption1W500.copyWith(
+                          color: white.withValues(alpha: 0.85),
+                        ),
+                      ),
                     ),
                   ),
                 ],
