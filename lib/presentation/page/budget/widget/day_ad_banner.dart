@@ -9,6 +9,7 @@ import 'package:sedae_budget/theme/theme.dart';
 /// 내역 하루 그룹 끝의 배너 광고. 디자인: 위 16px / `광고` 칩(700·8.5) + `AdMob · 320×100` 캡션(500·9) /
 /// 1px 테두리 프레임(r12, surface) 안에 320×100 배너.
 /// 로드되기 전이거나 실패하면 아무것도 그리지 않는다(빈 프레임을 남기지 않음).
+/// 광고는 자리마다 한 번만 요청한다: 스크롤로 화면 밖에 나가도 목록이 살아 있는 동안 버리지 않는다.
 class DayAdBanner extends ConsumerStatefulWidget {
   const DayAdBanner({super.key});
 
@@ -16,8 +17,12 @@ class DayAdBanner extends ConsumerStatefulWidget {
   ConsumerState<DayAdBanner> createState() => _DayAdBannerState();
 }
 
-class _DayAdBannerState extends ConsumerState<DayAdBanner> {
+class _DayAdBannerState extends ConsumerState<DayAdBanner>
+    with AutomaticKeepAliveClientMixin {
   LoadedBanner? _ad;
+
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   void initState() {
@@ -43,6 +48,7 @@ class _DayAdBannerState extends ConsumerState<DayAdBanner> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final ad = _ad;
     if (ad == null) return const SizedBox.shrink();
     final width = ad.width.toDouble();
@@ -83,14 +89,18 @@ class _DayAdBannerState extends ConsumerState<DayAdBanner> {
           const SizedBox(height: 6),
           Container(
             height: height + 2, // 1px 테두리가 광고를 가리지 않게
-            clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
               color: context.color.background.surface,
               border: Border.all(color: context.color.line.neutral),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Center(
-              child: SizedBox(width: width, height: height, child: ad.view),
+            // 폭 360 폰에서는 프레임 안쪽이 광고보다 2px 좁다. 광고를 줄이거나 자르지 않고 옆 테두리 위로 넘긴다.
+            child: OverflowBox(
+              minWidth: width,
+              maxWidth: width,
+              minHeight: height,
+              maxHeight: height,
+              child: ad.view,
             ),
           ),
         ],

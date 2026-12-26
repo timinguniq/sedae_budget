@@ -5,6 +5,7 @@ import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:sedae_budget/core/ads/index.dart';
@@ -100,6 +101,9 @@ class MyApp extends ConsumerWidget {
       ),
       routerConfig: ref.watch(routerProvider),
       title: '세대 가계부',
+      // 앱은 한국어 하나다. Material 위젯의 문구(날짜 선택 창 등)도 기기 언어와 상관없이 한국어로 둔다.
+      supportedLocales: const [Locale('ko')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       debugShowCheckedModeBanner: false,
       theme: _lightTheme,
       darkTheme: _darkTheme,
