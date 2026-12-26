@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:sedae_budget/core/ads/index.dart';
 import 'package:sedae_budget/entity/entity.dart';
 import 'package:sedae_budget/presentation/page/budget/ledger.view_model.dart';
 import 'package:sedae_budget/presentation/page/budget/transaction_list.page.dart';
@@ -38,15 +39,17 @@ Transaction _expense(
 );
 
 /// [transactions]·[customs]를 심은 서버로 지난 달 내역 화면을 띄우고 그 컨테이너를 돌려준다.
-/// [faults]로 서버 장애를 건다. [thisMonth]면 이번 달 내역 화면을 띄운다.
+/// [faults]로 서버 장애를 건다. [thisMonth]면 이번 달 내역 화면을 띄운다. [ads]를 주면 그 광고를 쓴다.
 Future<ProviderContainer> _pump(
   WidgetTester tester, {
   List<Transaction>? transactions,
   List<CustomCategory> customs = const [],
   void Function(ServerFaults faults)? faults,
   bool thisMonth = false,
+  AdService? ads,
+  Size size = const Size(390, 844),
 }) async {
-  tester.view.physicalSize = const Size(390, 844);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
@@ -57,8 +60,8 @@ Future<ProviderContainer> _pump(
     transactions: transactions ?? [_expense(5000, 5)],
   );
   faults?.call(server.faults);
-  // 하루 끝 배너는 fakeContainer의 기본 광고(배너 없음)를 쓴다.
-  final container = fakeContainer(server: server);
+  // [ads]가 없으면 하루 끝 배너는 fakeContainer의 기본 광고(배너 없음)를 쓴다.
+  final container = fakeContainer(server: server, adService: ads);
   if (!thisMonth) container.read(selectedMonthProvider.notifier).prev();
   await tester.pumpWidget(
     fakeScope(container, const MaterialApp(home: TransactionListPage())),
@@ -66,6 +69,14 @@ Future<ProviderContainer> _pump(
   await tester.settle();
   return container;
 }
+
+/// 320×100을 채우는 fake 배너. [onDispose]로 해제를 센다.
+LoadedBanner _banner({void Function()? onDispose}) => LoadedBanner(
+  width: 320,
+  height: 100,
+  view: const ColoredBox(key: Key('ad-view'), color: Colors.red),
+  dispose: () async => onDispose?.call(),
+);
 
 void main() {
   setUpAll(() => initializeDateFormatting('ko'));
@@ -303,5 +314,61 @@ void main() {
       lessThanOrEqualTo(tester.getTopLeft(find.text(_header(2))).dy),
     );
     expect(find.text(_header(1)), findsOneWidget); // 다섯 그룹 모두 그려진 상태에서 센 것
+  });
+
+  // 이전에는 배너가 화면 밖으로 나가면 버려져, 스크롤로 돌아올 때마다 새 광고를 요청했다.
+  testWidgets('목록을 오르내려도 배너는 자리마다 한 번만 요청하고, 목록이 사라지면 해제한다', (tester) async {
+    var disposed = 0;
+    final ads = FakeAdService(
+      banner: Future.value(_banner(onDispose: () => disposed++)),
+    );
+    final container = await _pump(
+      tester,
+      ads: ads,
+      transactions: [
+        for (var day = 1; day <= 10; day++)
+          for (var i = 0; i < 5; i++) _expense(1000, day),
+      ],
+    );
+    final list = find.byType(ListView);
+    for (var i = 0; i < 3; i++) {
+      // 손가락처럼 여러 프레임에 나눠 끝까지 내렸다 올린다.
+      for (final dy in const [-300.0, 300.0]) {
+        for (var step = 0; step < 20; step++) {
+          await tester.drag(list, Offset(0, dy));
+          await tester.pump();
+        }
+        await tester.settle();
+      }
+    }
+    expect(ads.loadBannerCalls, 3); // 위에서부터 세 자리
+    expect(disposed, 0);
+
+    container.read(selectedMonthProvider.notifier).prev(); // 거래가 없는 달
+    await tester.settle();
+    expect(find.text('내역이 없어요'), findsOneWidget);
+    expect(disposed, 3);
+  });
+
+  // 이전에는 좌우 여백 40과 테두리 2를 뺀 318px만 받아 광고가 잘리고, 프레임의 둥근 모서리가 귀퉁이를 가렸다.
+  testWidgets('폭 360 폰에서도 배너는 320×100 그대로 다 보인다', (tester) async {
+    await _pump(
+      tester,
+      ads: FakeAdService(banner: Future.value(_banner())),
+      size: const Size(360, 740),
+    );
+    final view = find.byKey(const Key('ad-view'));
+    final rect = tester.getRect(view);
+    expect(rect.size, const Size(320, 100));
+    expect((rect.left, rect.right), (20, 340));
+    // 귀퉁이도 눌린다(가려지거나 잘리지 않았다).
+    for (final corner in const [
+      Alignment(-0.98, -0.96),
+      Alignment(0.98, -0.96),
+      Alignment(-0.98, 0.96),
+      Alignment(0.98, 0.96),
+    ]) {
+      expect(view.hitTestable(at: corner), findsOneWidget, reason: '$corner');
+    }
   });
 }

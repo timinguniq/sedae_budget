@@ -33,6 +33,16 @@ class _OnboardingFlowPageState extends ConsumerState<OnboardingFlowPage>
     }
   }
 
+  /// 나이대 단계로 돌아간다(‹ 버튼·시스템 뒤로 가기). 저장 응답을 기다리는 동안은 이미 보낸 값을 고칠 수 없으므로 머문다.
+  void _back() {
+    if (busy) return;
+    _controller.animateToPage(
+      0,
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.ease,
+    );
+  }
+
   // 저장되면 전역 가드가 홈으로 옮긴다. 실패하면 이유를 보여주고 머문다.
   Future<void> _finish() => runAction(
     UserAction.save,
@@ -45,41 +55,49 @@ class _OnboardingFlowPageState extends ConsumerState<OnboardingFlowPage>
 
   @override
   Widget build(BuildContext context) {
-    return DefaultLayout(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 8, 24, 26),
-        child: Column(
-          children: [
-            _ProgressBar(index: _page, count: 2),
-            const SizedBox(height: 24),
-            Expanded(
-              child: PageView(
-                controller: _controller,
-                physics: const NeverScrollableScrollPhysics(),
-                onPageChanged: (i) => setState(() => _page = i),
-                children: [
-                  _AgeStep(
-                    selected: _ageGroup,
-                    onSelect: (g) => setState(() => _ageGroup = g),
-                  ),
-                  _IncomeStep(
-                    income: _income,
-                    onChanged: (v) => setState(() => _income = v),
-                  ),
-                ],
+    // 나이대 단계에서만 시스템 뒤로 가기가 앱을 나간다.
+    return PopScope(
+      canPop: _page == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _back();
+      },
+      child: DefaultLayout(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 26),
+          child: Column(
+            children: [
+              _ProgressBar(index: _page, count: 2),
+              const SizedBox(height: 24),
+              Expanded(
+                child: PageView(
+                  controller: _controller,
+                  physics: const NeverScrollableScrollPhysics(),
+                  onPageChanged: (i) => setState(() => _page = i),
+                  children: [
+                    _AgeStep(
+                      selected: _ageGroup,
+                      onSelect: (g) => setState(() => _ageGroup = g),
+                    ),
+                    _IncomeStep(
+                      income: _income,
+                      onChanged: (v) => setState(() => _income = v),
+                      onBack: _back,
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: _page == 0
-                    ? (_ageGroup == null ? null : _next)
-                    : (busy ? null : _finish),
-                child: Text(_page == 0 ? '다음' : '시작하기'),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: _page == 0
+                      ? (_ageGroup == null ? null : _next)
+                      : (busy ? null : _finish),
+                  child: Text(_page == 0 ? '다음' : '시작하기'),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -160,9 +178,14 @@ class _AgeStep extends StatelessWidget {
 }
 
 class _IncomeStep extends StatelessWidget {
-  const _IncomeStep({required this.income, required this.onChanged});
+  const _IncomeStep({
+    required this.income,
+    required this.onChanged,
+    required this.onBack,
+  });
   final double income;
   final ValueChanged<double> onChanged;
+  final VoidCallback onBack;
   @override
   Widget build(BuildContext context) {
     final c = context.color;
@@ -170,6 +193,8 @@ class _IncomeStep extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          RoundIconButton(icon: Icons.chevron_left, onTap: onBack),
+          const SizedBox(height: 14),
           Text(
             '월 소득은\n어느 정도인가요?',
             style: context.typo.pageTitle.copyWith(

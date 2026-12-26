@@ -27,6 +27,7 @@ class FakeAdService implements AdService {
 
   final Future<bool> _interstitial;
   final Future<LoadedBanner?> _banner;
+  int loadBannerCalls = 0;
   int loadInterstitialCalls = 0;
   int showInterstitialCalls = 0;
 
@@ -34,7 +35,10 @@ class FakeAdService implements AdService {
   Future<void> initialize() async {}
 
   @override
-  Future<LoadedBanner?> loadBanner() => _banner;
+  Future<LoadedBanner?> loadBanner() {
+    loadBannerCalls++;
+    return _banner;
+  }
 
   @override
   Future<bool> loadInterstitial() {
