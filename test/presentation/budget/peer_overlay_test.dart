@@ -77,6 +77,29 @@ void main() {
     expect(find.text('▼'), findsNothing);
   });
 
+  // 흰 글자가 크림색 마스코트 위로 가면 끝자리가 안 읽힌다.
+  testWidgets('좁은 화면에서 소득·잔액 줄은 마스코트에 닿지 않게 줄어들고, 넓으면 그대로다', (t) async {
+    const card = SummaryHeroCard(
+      label: '이번 달',
+      expense: 14906773,
+      income: 3000000,
+      balance: -11906773,
+    );
+    final line = find.textContaining('소득');
+    await t.pumpWidget(_wrap(const Center(child: card)));
+    await t.pump();
+    expect(t.getRect(line).size, t.getSize(line));
+
+    t.view.physicalSize = const Size(320, 568);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pump();
+    final mascot = find.byType(MascotDongle); // 기울어져 있어 중심에서 반지름을 뺀다
+    final mascotLeft = t.getCenter(mascot).dx - t.getSize(mascot).width / 2;
+    expect(t.getRect(line).right, lessThan(mascotLeft - 5));
+    expect(t.getRect(line).left, 20);
+  });
+
   // 디자인: '상위 N%'는 좋은 뜻으로 읽혀 '많이 쓰는 쪽 N%'로 바뀌었다.
   testWidgets('rank card shows 등 and 많이 쓰는 쪽 with axis labels and 자세히', (
     t,
