@@ -5,6 +5,9 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:sedae_budget/entity/entity.dart';
 import 'package:sedae_budget/presentation/page/budget/ledger.view_model.dart';
 import 'package:sedae_budget/presentation/page/budget/transaction_edit.page.dart';
+import 'package:sedae_budget/presentation/page/budget/transaction_list.page.dart';
+import 'package:sedae_budget/presentation/page/budget/widget/category_edit_sheet.dart';
+import 'package:sedae_budget/presentation/route/custom_route.dart';
 
 import '../../helper/fakes.dart';
 
@@ -136,6 +139,76 @@ void main() {
 
     reply.complete();
     await tester.settle();
+  });
+
+  // 이전에는 저장 중에 연 창이 저장 응답에 닫히고, 저장을 마친 입력 화면이 그대로 남았다.
+  for (final (name, target, window) in [
+    ('날짜 창', find.byIcon(Icons.calendar_today_outlined), DatePickerDialog),
+    (
+      '카테고리 추가 시트',
+      find.byKey(const Key('category-add-chip')),
+      CategoryEditSheet,
+    ),
+  ]) {
+    testWidgets('저장 응답을 기다리는 동안은 $name 열기를 무시하고, 응답이 오면 화면을 닫는다', (
+      tester,
+    ) async {
+      final server = await pumpEditPage(tester);
+      final reply = server.faults.hold('PUT', '/v1/transactions');
+      await tester.tap(find.text('1'));
+      await tester.pump();
+      await tester.ensureVisible(target);
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('save-button')));
+      await tester.pump();
+
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+      expect(find.byType(window), findsNothing);
+
+      reply.complete();
+      await tester.settle();
+      expect(find.byType(TransactionEditPage), findsNothing);
+      expect((await _onServer(tester, server)).single.amount, 1);
+    });
+  }
+
+  // 이전에는 닫히는 애니메이션 중에 온 저장 응답이 화면을 한 번 더 닫아, 내역 탭에서 홈으로 튀었다.
+  testWidgets('저장 중에 ✕로 닫는 도중 응답이 와도 연 화면(내역 탭)에 머문다', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final server = await tester.seedServer(profile: noIncomeProfile);
+    final container = fakeContainer(
+      server: server,
+      launchInterstitial: await fakeLaunchInterstitial(FakeAdService()),
+    );
+    final router = container.read(routerProvider);
+    await tester.pumpWidget(
+      fakeScope(container, MaterialApp.router(routerConfig: router)),
+    );
+    await tester.pump(const Duration(milliseconds: 2100)); // 스플래시 타이머를 끝낸다
+    await tester.settle();
+    router.go(RoutePath.history.path);
+    await tester.settle();
+    router.push(RoutePath.transactionEdit.path);
+    await tester.settle();
+
+    final reply = server.faults.hold('PUT', '/v1/transactions');
+    await tester.tap(find.text('1'));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('save-button')));
+    await tester.pump();
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.byType(TransactionEditPage), findsOneWidget); // 아직 닫히는 중이다
+    reply.complete();
+    await tester.settle();
+
+    expect(find.byType(TransactionEditPage), findsNothing);
+    expect(find.byType(TransactionListPage), findsOneWidget);
+    expect((await _onServer(tester, server)).single.amount, 1);
   });
 
   // 이전에는 작은 화면(360×640)에서 메모 키보드가 올라오면 키패드·저장 버튼이 아래로 넘쳤다(RenderFlex overflow).

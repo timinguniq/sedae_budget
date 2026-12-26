@@ -244,6 +244,29 @@ void main() {
     expect(saved.base, BudgetCategory.etc);
   });
 
+  // 이전에는 시트가 닫히는 애니메이션 중에 온 저장 응답이 아래의 카테고리 관리 화면까지 닫았다.
+  testWidgets('저장 중에 시트를 닫는 도중 응답이 와도 카테고리 관리 화면에 머문다', (tester) async {
+    final server = await pumpPage(tester, customs: const []);
+    final reply = server.faults.hold('PUT', '/v1/categories');
+    await tester.tap(find.byKey(const Key('category-add-button')));
+    await tester.pumpAndSettle();
+    await tester.enterText(_nameField, '반려식물');
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('category-submit-button')));
+    await tester.pump();
+
+    await tester.tapAt(const Offset(195, 20)); // 시트 바깥
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.byType(CategoryEditSheet), findsOneWidget); // 아직 닫히는 중이다
+    reply.complete();
+    await tester.settle();
+
+    expect(find.byType(CategoryEditSheet), findsNothing);
+    expect(find.byType(CategoryManagePage), findsOneWidget);
+    expect(find.text('반려식물'), findsOneWidget);
+  });
+
   // 입력 칸은 보이는 글자로 10자까지 받는다. 이전에는 글자 수를 UTF-16으로 세어 이모지 6개가 '12 / 10'이었고
   // 추가하기가 이유 없이 꺼졌다.
   testWidgets('이모지 이름도 보이는 글자로 세고 저장한다', (tester) async {
