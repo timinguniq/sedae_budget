@@ -47,8 +47,8 @@ class _LoginPageState extends ConsumerState<LoginPage> with UserActionRunner {
                     const SizedBox(height: 22),
                     Text(
                       '세대 가계부',
-                      style: context.typo.titleW700.copyWith(
-                        fontWeight: context.typo.extraBold,
+                      style: context.typo.w800(
+                        27,
                         letterSpacing: -0.7,
                         color: context.color.label.normal,
                       ),
@@ -56,8 +56,8 @@ class _LoginPageState extends ConsumerState<LoginPage> with UserActionRunner {
                     const SizedBox(height: 9),
                     Text(
                       '내 또래는 얼마나 쓸까?',
-                      style: context.typo.label2W600.copyWith(
-                        fontWeight: context.typo.bold,
+                      style: context.typo.w700(
+                        14,
                         color: context.color.primary.normal,
                       ),
                     ),
@@ -65,8 +65,8 @@ class _LoginPageState extends ConsumerState<LoginPage> with UserActionRunner {
                     Text(
                       '또래·세대 평균과 내 소비를\n나란히 비교하는 가계부',
                       textAlign: TextAlign.center,
-                      style: context.typo.caption1W500.copyWith(
-                        fontSize: 12.5,
+                      style: context.typo.w500(
+                        12.5,
                         height: 1.55,
                         color: context.color.label.assistive,
                       ),
@@ -79,7 +79,8 @@ class _LoginPageState extends ConsumerState<LoginPage> with UserActionRunner {
               Text(
                 '로그인이 만료됐어요. 다시 로그인해 주세요',
                 textAlign: TextAlign.center,
-                style: context.typo.caption1W600.copyWith(
+                style: context.typo.w600(
+                  12,
                   color: context.color.primary.normal,
                 ),
               ),
@@ -124,15 +125,15 @@ class _TermsNoticeState extends State<_TermsNotice> {
   @override
   Widget build(BuildContext context) {
     final link = TextStyle(
-      fontWeight: context.typo.semiBold,
+      fontWeight: FontWeight.w600,
       color: context.color.label.alternative,
       decoration: TextDecoration.underline,
       decorationColor: context.color.label.alternative,
     );
     return Text.rich(
       TextSpan(
-        style: context.typo.caption2W500.copyWith(
-          fontSize: 10.5,
+        style: context.typo.w500(
+          10.5,
           height: 1.55,
           color: context.color.label.disable,
         ),

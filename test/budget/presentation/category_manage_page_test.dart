@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sedae_budget/entity/entity.dart';
@@ -323,6 +324,21 @@ void main() {
   });
 
   // 이전에는 테마의 검은 손잡이가 디자인 손잡이 위에 하나 더 그려져, 시트 내용이 48px 내려가 있었다.
+  // 글자 수는 입력칸이 그리므로 글자 모양이 전역 inputDecorationTheme에서 온다.
+  testWidgets('시트의 글자 수는 앱 글자로 그린다', (tester) async {
+    await pumpPage(tester);
+    await tester.tap(find.byKey(const Key('category-add-button')));
+    await tester.settle();
+
+    final count = tester.renderObject<RenderParagraph>(
+      find.text('0 / ${CategoryName.maxLength}'),
+    );
+    final style = count.text.style!;
+    expect(style.fontFamily, 'Pretendard');
+    expect(style.fontSize, 14);
+    expect(style.color, LightTheme().color.label.alternative);
+  });
+
   testWidgets('시트의 손잡이는 디자인 손잡이 하나뿐이다', (tester) async {
     await pumpPage(tester, customs: const []);
     await tester.tap(find.byKey(const Key('category-add-button')));
@@ -405,29 +421,18 @@ void main() {
     await tester.tap(find.byKey(const Key('category-delete-c1')));
     await tester.settle();
 
-    Color? fillOf(String label) => tester
-        .widget<ElevatedButton>(
-          find.ancestor(
-            of: find.text(label),
-            matching: find.byType(ElevatedButton),
-          ),
-        )
-        .style!
-        .backgroundColor!
-        .resolve({});
+    Material buttonOf(String label) => tester.widget<Material>(
+      find
+          .ancestor(of: find.text(label), matching: find.byType(Material))
+          .first,
+    );
     expect(
       tester.widget<Text>(find.textContaining('(으)로 돌아가요')).style!.color,
       Palette.darkText,
     );
-    expect(
-      tester.widget<Text>(find.text('취소')).style!.color,
-      Palette.darkTextSecondary,
-    );
-    expect(fillOf('취소'), Palette.darkSurfaceSunken);
-    expect(fillOf('삭제'), Palette.primaryHeavy);
-    expect(
-      tester.widget<Text>(find.text('삭제')).style!.color,
-      Palette.staticWhite,
-    );
+    expect(buttonOf('취소').color, Palette.darkSurfaceSunken);
+    expect(buttonOf('취소').textStyle!.color, Palette.darkTextSecondary);
+    expect(buttonOf('삭제').color, Palette.primaryNormal);
+    expect(buttonOf('삭제').textStyle!.color, Palette.staticWhite);
   });
 }

@@ -47,8 +47,8 @@ class _AccountDeleteSheetState extends ConsumerState<AccountDeleteSheet>
         const SizedBox(height: 8),
         Text(
           '$records과 계정 정보가 바로 삭제돼요.\n삭제한 뒤에는 되돌릴 수 없어요.',
-          style: context.typo.caption1W500.copyWith(
-            fontSize: 13,
+          style: context.typo.w500(
+            13,
             height: 1.55,
             color: context.color.label.neutral,
           ),
@@ -57,7 +57,8 @@ class _AccountDeleteSheetState extends ConsumerState<AccountDeleteSheet>
           const SizedBox(height: 12),
           Text(
             _error!,
-            style: context.typo.caption1W500.copyWith(
+            style: context.typo.w500(
+              12,
               color: context.color.status.destructive,
             ),
           ),
@@ -79,9 +80,7 @@ class _AccountDeleteSheetState extends ConsumerState<AccountDeleteSheet>
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  textStyle: context.typo.body1W600.copyWith(
-                    fontWeight: context.typo.bold,
-                  ),
+                  textStyle: context.typo.w700(16),
                 ),
                 onPressed: busy ? null : () => Navigator.of(context).pop(),
                 child: const Text('취소'),

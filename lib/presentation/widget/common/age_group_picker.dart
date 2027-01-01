@@ -71,9 +71,8 @@ class _AgeCard extends StatelessWidget {
               ),
               child: Text(
                 badge,
-                style: context.typo.caption1W600.copyWith(
-                  fontSize: badge.length > 2 ? 12 : 13,
-                  fontWeight: context.typo.extraBold,
+                style: context.typo.w800(
+                  badge.length > 2 ? 12 : 13,
                   color: selected ? c.static.white : c.label.alternative,
                 ),
               ),
@@ -85,17 +84,13 @@ class _AgeCard extends StatelessWidget {
                 children: [
                   Text(
                     group.label,
-                    style: context.typo.label2W600.copyWith(
-                      fontSize: 14.5,
-                      fontWeight: context.typo.bold,
-                      color: c.label.normal,
-                    ),
+                    style: context.typo.w700(14.5, color: c.label.normal),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     group.lifeStage,
-                    style: context.typo.caption2W500.copyWith(
-                      fontSize: 11,
+                    style: context.typo.w500(
+                      11,
                       color: selected
                           ? _selectedDescription
                           : c.label.assistive,

@@ -95,10 +95,7 @@ class SocialLoginButton extends StatelessWidget {
                 Positioned(left: 19, child: logo),
                 Text(
                   '${provider.label}로 $action',
-                  style: context.typo.body2W600.copyWith(
-                    fontWeight: context.typo.bold,
-                    color: fg,
-                  ),
+                  style: context.typo.w700(15, color: fg),
                 ),
               ],
             ),

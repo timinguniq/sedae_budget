@@ -43,8 +43,8 @@ class _SplashPageState extends ConsumerState<SplashPage> {
                 const SizedBox(height: 28),
                 Text(
                   '세대 가계부',
-                  style: context.typo.title3.copyWith(
-                    fontWeight: context.typo.extraBold,
+                  style: context.typo.w800(
+                    24,
                     letterSpacing: -0.6,
                     color: context.color.label.normal,
                   ),
@@ -52,7 +52,8 @@ class _SplashPageState extends ConsumerState<SplashPage> {
                 const SizedBox(height: 7),
                 Text(
                   '내 또래는 얼마나 쓸까?',
-                  style: context.typo.caption1W600.copyWith(
+                  style: context.typo.w600(
+                    12,
                     color: context.color.label.assistive,
                   ),
                 ),

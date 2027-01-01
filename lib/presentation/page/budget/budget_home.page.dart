@@ -32,7 +32,8 @@ class BudgetHomePage extends ConsumerWidget {
                   children: [
                     Text(
                       month.fullName,
-                      style: context.typo.caption1W600.copyWith(
+                      style: context.typo.w600(
+                        12,
                         color: context.color.label.assistive,
                       ),
                     ),
@@ -106,7 +107,8 @@ class BudgetHomePage extends ConsumerWidget {
                           child: Center(
                             child: Text(
                               '내역이 없어요. + 로 추가하세요',
-                              style: context.typo.body2W400.copyWith(
+                              style: context.typo.w400(
+                                15,
                                 color: context.color.label.alternative,
                               ),
                             ),

@@ -9,8 +9,8 @@ void main() {
     expect(CSize.lg.radius, 22);
     expect(CSize.pill.radius, 999);
   });
-  test('light theme exposes card and coral shadows', () {
-    expect(LightTheme().deco.cardShadow, isNotEmpty);
+  test('themes expose the coral shadow', () {
     expect(LightTheme().deco.coralShadow, isNotEmpty);
+    expect(DarkTheme().deco.coralShadow, isNotEmpty);
   });
 }

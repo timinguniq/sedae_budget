@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sedae_budget/entity/entity.dart';
 import 'package:sedae_budget/presentation/page/onboarding/profile.view_model.dart';
 import 'package:sedae_budget/presentation/presentation.dart';
-import 'package:sedae_budget/theme/theme.dart';
 
 /// 프로필(나이대·월 소득) 수정. 설정의 프로필 카드에서 push로 열고, 고르는 방법은 온보딩과 같다.
 /// 저장하면 설정으로 돌아가고, 실패하면 고른 값을 둔 채 이유를 보여준다.
@@ -58,12 +57,12 @@ class _ProfileFormState extends ConsumerState<_ProfileForm>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const _SectionLabel('나이대', top: 0),
+                const SectionLabel('나이대', top: 0),
                 AgeGroupPicker(
                   selected: _ageGroup,
                   onSelect: (g) => setState(() => _ageGroup = g),
                 ),
-                const _SectionLabel('월 소득', top: 11),
+                const SectionLabel('월 소득', top: 11),
                 IncomePicker(
                   income: _income,
                   onChanged: (v) => setState(() => _income = v),
@@ -88,24 +87,4 @@ class _ProfileFormState extends ConsumerState<_ProfileForm>
       ],
     );
   }
-}
-
-/// 섹션 라벨: 설정 화면의 섹션 라벨과 같은 700·11 assistive, letterSpacing .5.
-class _SectionLabel extends StatelessWidget {
-  const _SectionLabel(this.text, {required this.top});
-  final String text;
-  final double top;
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.fromLTRB(4, top, 4, 9),
-    child: Text(
-      text,
-      style: context.typo.caption2W600.copyWith(
-        fontSize: 11,
-        fontWeight: context.typo.bold,
-        letterSpacing: 0.5,
-        color: context.color.label.assistive,
-      ),
-    ),
-  );
 }

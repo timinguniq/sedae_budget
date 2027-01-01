@@ -43,7 +43,8 @@ class ReportPage extends ConsumerWidget {
               // ── 헤더 ─────────────────────────────────────────────
               Text(
                 _eyebrow(month, ref.read(selectedMonthProvider.notifier).today),
-                style: context.typo.caption1W600.copyWith(
+                style: context.typo.w600(
+                  12,
                   color: context.color.label.assistive,
                 ),
               ),
@@ -122,10 +123,7 @@ class ReportPage extends ConsumerWidget {
               // ── 세대별 대표 소비 ───────────────────────────────────
               Text(
                 '세대별 대표 소비',
-                style: context.typo.caption1W600.copyWith(
-                  fontWeight: context.typo.bold,
-                  color: context.color.label.normal,
-                ),
+                style: context.typo.w700(12, color: context.color.label.normal),
               ),
               const SizedBox(height: 9),
               Wrap(
@@ -227,9 +225,8 @@ class _StatTile extends StatelessWidget {
             fit: BoxFit.scaleDown,
             child: Text(
               value,
-              style: context.typo.amountDisplaySmall.copyWith(
-                fontSize: 19,
-                letterSpacing: -0.3,
+              style: context.typo.w800(
+                19,
                 color: accent
                     ? context.color.primary.normal
                     : context.color.label.normal,
@@ -239,9 +236,7 @@ class _StatTile extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             label,
-            style: context.typo.caption2W500.copyWith(
-              color: context.color.label.assistive,
-            ),
+            style: context.typo.w500(10, color: context.color.label.assistive),
           ),
         ],
       ),
@@ -285,7 +280,8 @@ class _SelfTrendBars extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     e.month.shortName,
-                    style: context.typo.caption2W600.copyWith(
+                    style: context.typo.w600(
+                      10,
                       color: context.color.label.assistive,
                     ),
                   ),

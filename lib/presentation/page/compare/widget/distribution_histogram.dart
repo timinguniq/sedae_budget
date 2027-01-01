@@ -25,7 +25,8 @@ class DistributionHistogram extends StatelessWidget {
     final maxH = hist.fold<int>(1, (m, v) => v > m ? v : m);
     final myIdx = stats.bucketIndexOf(myExpense, buckets);
 
-    final axisLabel = context.typo.caption2W500.copyWith(
+    final axisLabel = context.typo.w500(
+      10,
       color: context.color.label.assistive,
     );
     return Column(
@@ -82,9 +83,8 @@ class DistributionHistogram extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           '나',
-                          style: context.typo.caption2W600.copyWith(
-                            fontSize: 9,
-                            fontWeight: context.typo.bold,
+                          style: context.typo.w700(
+                            9,
                             color: context.color.primary.normal,
                           ),
                         ),

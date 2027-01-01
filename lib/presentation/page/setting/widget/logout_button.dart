@@ -48,14 +48,7 @@ class _LogoutButtonState extends ConsumerState<LogoutButton>
             children: [
               Icon(Icons.logout, size: 16, color: coral),
               const SizedBox(width: 8),
-              Text(
-                '로그아웃',
-                style: context.typo.label2W600.copyWith(
-                  fontSize: 14.5,
-                  fontWeight: context.typo.bold,
-                  color: coral,
-                ),
-              ),
+              Text('로그아웃', style: context.typo.w700(14.5, color: coral)),
             ],
           ),
         ),

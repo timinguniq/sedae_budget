@@ -24,8 +24,8 @@ class UnreachablePage extends ConsumerWidget {
                   const SizedBox(height: 22),
                   Text(
                     '서버에 연결하지 못했어요',
-                    style: context.typo.headline2W600.copyWith(
-                      fontWeight: context.typo.bold,
+                    style: context.typo.w700(
+                      17,
                       color: context.color.label.normal,
                     ),
                   ),
@@ -33,8 +33,8 @@ class UnreachablePage extends ConsumerWidget {
                   Text(
                     '인터넷 연결을 확인하고 다시 시도해 주세요.',
                     textAlign: TextAlign.center,
-                    style: context.typo.caption1W500.copyWith(
-                      fontSize: 13,
+                    style: context.typo.w500(
+                      13,
                       height: 1.5,
                       color: context.color.label.assistive,
                     ),

@@ -48,8 +48,8 @@ class TransactionTile extends StatelessWidget {
               ),
               child: Text(
                 label.isEmpty ? '' : label.characters.first,
-                style: context.typo.label2W600.copyWith(
-                  fontWeight: context.typo.bold,
+                style: context.typo.w700(
+                  14,
                   color: context.color.label.alternative,
                 ),
               ),
@@ -66,8 +66,8 @@ class TransactionTile extends StatelessWidget {
                           title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: context.typo.label2W600.copyWith(
-                            fontSize: 13.5,
+                          style: context.typo.w600(
+                            13.5,
                             color: context.color.label.normal,
                           ),
                         ),
@@ -83,8 +83,8 @@ class TransactionTile extends StatelessWidget {
                     subtitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: context.typo.caption2W500.copyWith(
-                      fontSize: 11,
+                    style: context.typo.w500(
+                      11,
                       color: context.color.label.assistive,
                     ),
                   ),
@@ -94,8 +94,8 @@ class TransactionTile extends StatelessWidget {
             const SizedBox(width: 10),
             Text(
               WonText.signed.of(isExpense ? -tx.amount : tx.amount),
-              style: context.typo.label2W600.copyWith(
-                fontWeight: context.typo.bold,
+              style: context.typo.w700(
+                14,
                 color: isExpense
                     ? context.color.label.normal
                     : context.color.primary.normal,
@@ -122,12 +122,7 @@ class _PeerBadge extends StatelessWidget {
       ),
       child: Text(
         overPeerText,
-        style: context.typo.caption2W600.copyWith(
-          fontSize: 8.5,
-          height: 1.3,
-          fontWeight: context.typo.bold,
-          color: context.color.primary.normal,
-        ),
+        style: context.typo.w700(8.5, color: context.color.primary.normal),
       ),
     );
   }

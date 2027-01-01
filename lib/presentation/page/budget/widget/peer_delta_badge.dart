@@ -28,12 +28,7 @@ class PeerDeltaBadge extends StatelessWidget {
           : BoxDecoration(color: bg, borderRadius: BorderRadius.circular(9)),
       child: Text(
         comparison.badge,
-        style: context.typo.caption2W600.copyWith(
-          fontSize: tinted ? 9.5 : 9,
-          height: 1.2,
-          fontWeight: context.typo.bold,
-          color: fg,
-        ),
+        style: context.typo.w700(tinted ? 9.5 : 9, color: fg),
       ),
     );
   }

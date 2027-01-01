@@ -31,16 +31,16 @@ class ProfileCard extends ConsumerWidget {
               children: [
                 Text(
                   user.nickname,
-                  style: context.typo.body2W600.copyWith(
-                    fontWeight: context.typo.bold,
+                  style: context.typo.w700(
+                    15,
                     color: context.color.label.normal,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
-                  style: context.typo.caption1W500.copyWith(
-                    fontSize: 11.5,
+                  style: context.typo.w500(
+                    11.5,
                     color: context.color.label.assistive,
                   ),
                 ),

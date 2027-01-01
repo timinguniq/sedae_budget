@@ -44,8 +44,8 @@ class AccountDeletedPage extends ConsumerWidget {
                     Text(
                       '지출·수입 기록과 계정 정보를 모두 삭제했어요.\n그동안 함께해 주셔서 감사해요.',
                       textAlign: TextAlign.center,
-                      style: context.typo.caption1W500.copyWith(
-                        fontSize: 13,
+                      style: context.typo.w500(
+                        13,
                         height: 1.6,
                         color: context.color.label.neutral,
                       ),

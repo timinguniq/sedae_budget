@@ -18,10 +18,7 @@ class IncomePicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.color;
-    final rangeStyle = context.typo.caption2W500.copyWith(
-      fontSize: 11,
-      color: c.label.assistive,
-    );
+    final rangeStyle = context.typo.w500(11, color: c.label.assistive);
     return Column(
       children: [
         Center(
@@ -29,8 +26,8 @@ class IncomePicker extends StatelessWidget {
             children: [
               Text(
                 WonText.full.of(income.round()),
-                style: context.typo.amountDisplay.copyWith(
-                  fontSize: 38,
+                style: context.typo.w800(
+                  38,
                   letterSpacing: -1.2,
                   color: c.label.normal,
                 ),
@@ -38,9 +35,7 @@ class IncomePicker extends StatelessWidget {
               const SizedBox(height: 5),
               Text(
                 '월 평균 실수령액',
-                style: context.typo.caption1W600.copyWith(
-                  color: c.label.assistive,
-                ),
+                style: context.typo.w600(12, color: c.label.assistive),
               ),
             ],
           ),

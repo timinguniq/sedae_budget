@@ -36,10 +36,7 @@ class CategoryBattleRow extends StatelessWidget {
               textAlign: TextAlign.right,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: context.typo.caption2W600.copyWith(
-                fontSize: 11,
-                color: context.color.label.normal,
-              ),
+              style: context.typo.w600(11, color: context.color.label.normal),
             ),
           ),
           const SizedBox(width: 9),
@@ -86,14 +83,7 @@ class CategoryBattleRow extends StatelessWidget {
           const SizedBox(width: 9),
           SizedBox(
             width: 38,
-            child: Text(
-              label,
-              style: context.typo.caption2W600.copyWith(
-                fontSize: 11,
-                fontWeight: context.typo.bold,
-                color: textColor,
-              ),
-            ),
+            child: Text(label, style: context.typo.w700(11, color: textColor)),
           ),
         ],
       ),

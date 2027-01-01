@@ -100,8 +100,8 @@ class _State extends ConsumerState<TransactionEditPage> with UserActionRunner {
                           child: Text(
                             '${_draft.type == TransactionType.income ? '수입' : '지출'} ${_draft.isEdit ? '수정' : '입력'}',
                             textAlign: TextAlign.center,
-                            style: context.typo.label1W600.copyWith(
-                              fontWeight: context.typo.bold,
+                            style: context.typo.w700(
+                              15,
                               color: context.color.label.normal,
                             ),
                           ),
@@ -138,14 +138,16 @@ class _State extends ConsumerState<TransactionEditPage> with UserActionRunner {
                           TextField(
                             controller: _memo,
                             textAlign: TextAlign.center,
-                            style: context.typo.caption1W500.copyWith(
+                            style: context.typo.w500(
+                              12,
                               color: context.color.label.normal,
                             ),
                             // 전역 inputDecorationTheme의 outline 테두리가 collapsed에도 적용되므로 명시적으로 끈다.
                             decoration:
                                 InputDecoration.collapsed(
                                   hintText: '메모 (선택)',
-                                  hintStyle: context.typo.caption1W500.copyWith(
+                                  hintStyle: context.typo.w500(
+                                    12,
                                     color: context.color.label.assistive,
                                   ),
                                 ).copyWith(
@@ -179,7 +181,8 @@ class _State extends ConsumerState<TransactionEditPage> with UserActionRunner {
                                         'yyyy.M.d',
                                         'ko',
                                       ).format(_draft.date),
-                                      style: context.typo.caption1W600.copyWith(
+                                      style: context.typo.w600(
+                                        12,
                                         color: context.color.label.alternative,
                                       ),
                                     ),
@@ -258,10 +261,7 @@ class _CategoryPill extends StatelessWidget {
           const SizedBox(width: 6),
           Text(
             label,
-            style: context.typo.caption1W600.copyWith(
-              fontWeight: context.typo.bold,
-              color: context.color.primary.normal,
-            ),
+            style: context.typo.w700(12, color: context.color.primary.normal),
           ),
         ],
       ),
@@ -342,9 +342,8 @@ class _CategoryChips extends StatelessWidget {
                   const SizedBox(width: 4),
                   Text(
                     '추가',
-                    style: context.typo.caption1W600.copyWith(
-                      fontSize: 11.5,
-                      fontWeight: context.typo.bold,
+                    style: context.typo.w700(
+                      11.5,
                       color: context.color.primary.normal,
                     ),
                   ),

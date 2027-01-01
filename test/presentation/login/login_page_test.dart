@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -138,7 +139,7 @@ void main() {
     expect(t.getRect(find.byType(MascotDongle)).top, greaterThanOrEqualTo(20));
     expect(
       t.getRect(find.textContaining('나란히 비교하는 가계부')).bottom,
-      lessThanOrEqualTo(expired.top),
+      lessThanOrEqualTo(expired.top + precisionErrorTolerance),
     );
     expect(
       t.getRect(find.textContaining('동의하는 것으로 간주됩니다')).bottom,

@@ -20,6 +20,7 @@ class GenerationAvgChart extends StatelessWidget {
     final maxAvg = avgByGroup.values.fold<int>(1, (m, v) => v > m ? v : m);
     final coral = context.color.primary.normal;
     final faint = context.color.label.assistive;
+    final typo = context.typo;
 
     return Column(
       children: [
@@ -30,7 +31,7 @@ class GenerationAvgChart extends StatelessWidget {
             children: groups.map((g) {
               final v = avgByGroup[g] ?? 0;
               final isMe = g == myGroup;
-              // 라벨(≈11px) + 4 + 막대 최대 68px = 83px ≤ 84.
+              // 라벨(≤12px) + 4 + 막대 최대 68px ≤ 84.
               final h = 4.0 + 64.0 * v / maxAvg;
               return Expanded(
                 child: Column(
@@ -39,12 +40,7 @@ class GenerationAvgChart extends StatelessWidget {
                   children: [
                     Text(
                       WonText.short.of(v),
-                      style: context.typo.caption2W600.copyWith(
-                        fontSize: isMe ? 10 : 9,
-                        height: 1.2,
-                        fontWeight: isMe
-                            ? context.typo.extraBold
-                            : context.typo.bold,
+                      style: (isMe ? typo.w800(10) : typo.w700(9)).copyWith(
                         color: isMe ? coral : faint,
                       ),
                     ),
@@ -76,10 +72,7 @@ class GenerationAvgChart extends StatelessWidget {
                 g.label,
                 textAlign: TextAlign.center,
                 overflow: TextOverflow.ellipsis,
-                style: context.typo.caption2W600.copyWith(
-                  fontWeight: isMe
-                      ? context.typo.extraBold
-                      : context.typo.semiBold,
+                style: (isMe ? typo.w800(10) : typo.w600(10)).copyWith(
                   color: isMe ? coral : faint,
                 ),
               ),

@@ -114,15 +114,8 @@ class _SegmentedTabs extends StatelessWidget {
                   child: Text(
                     tab.label,
                     style: tab == value
-                        ? context.typo.caption1W600.copyWith(
-                            fontSize: 12.5,
-                            fontWeight: context.typo.bold,
-                            color: colors.text,
-                          )
-                        : context.typo.caption1W600.copyWith(
-                            fontSize: 12.5,
-                            color: colors.textFaint,
-                          ),
+                        ? context.typo.w700(12.5, color: colors.text)
+                        : context.typo.w600(12.5, color: colors.textFaint),
                   ),
                 ),
               ),
@@ -169,13 +162,7 @@ class _DocumentView extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 5),
-            Text(
-              meta,
-              style: typo.caption1W500.copyWith(
-                fontSize: 11.5,
-                color: colors.textFaint,
-              ),
-            ),
+            Text(meta, style: typo.w500(11.5, color: colors.textFaint)),
             if (intro != null) ...[
               const SizedBox(height: 14),
               _paragraph(context, intro),
@@ -187,12 +174,7 @@ class _DocumentView extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(2, 18, 2, 8),
                 child: Text(
                   '한눈에 보기',
-                  style: typo.caption2W600.copyWith(
-                    fontSize: 11,
-                    fontWeight: typo.bold,
-                    letterSpacing: 0.5,
-                    color: colors.textFaint,
-                  ),
+                  style: typo.sectionLabel.copyWith(color: colors.textFaint),
                 ),
               ),
               _summaryGrid(context, document.summary),
@@ -211,11 +193,7 @@ class _DocumentView extends StatelessWidget {
   /// p: 500·12.5 h1.7 body
   Widget _paragraph(BuildContext context, String text) => Text(
     text,
-    style: context.typo.caption1W500.copyWith(
-      fontSize: 12.5,
-      height: 1.7,
-      color: colors.body,
-    ),
+    style: context.typo.w500(12.5, height: 1.7, color: colors.body),
   );
 
   /// 2×2 그리드, gap 8. 타일: surface + 1px border + r14, padding 11/12.
@@ -232,20 +210,12 @@ class _DocumentView extends StatelessWidget {
         children: [
           Text(
             item.label,
-            style: context.typo.caption2W600.copyWith(
-              fontSize: 10.5,
-              color: colors.textFaint,
-            ),
+            style: context.typo.w600(10.5, color: colors.textFaint),
           ),
           const SizedBox(height: 4),
           Text(
             item.value,
-            style: context.typo.caption1W600.copyWith(
-              fontSize: 12.5,
-              fontWeight: context.typo.bold,
-              height: 1.4,
-              color: colors.text,
-            ),
+            style: context.typo.w700(12.5, height: 1.4, color: colors.text),
           ),
         ],
       ),
@@ -300,17 +270,8 @@ class _DocumentView extends StatelessWidget {
 
   /// ol: 항목 사이 5, 번호(폭 12, 700 arrow) + 8 + 글(500·12.5 h1.65 body)
   Widget _numberedList(BuildContext context, List<String> items) {
-    final number = context.typo.caption1W600.copyWith(
-      fontSize: 12.5,
-      fontWeight: context.typo.bold,
-      height: 1.65,
-      color: colors.arrow,
-    );
-    final text = context.typo.caption1W500.copyWith(
-      fontSize: 12.5,
-      height: 1.65,
-      color: colors.body,
-    );
+    final number = context.typo.w700(12.5, height: 1.65, color: colors.arrow);
+    final text = context.typo.w500(12.5, height: 1.65, color: colors.body);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -329,23 +290,8 @@ class _DocumentView extends StatelessWidget {
     );
   }
 
-  /// table·kv 공통 카드: surface + 1px border + r16, 둘째 행부터 위에 1px divider
-  Widget _card(List<Widget> rows) => Container(
-    clipBehavior: Clip.antiAlias,
-    decoration: BoxDecoration(
-      color: colors.surface,
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: colors.border),
-    ),
-    child: Column(
-      children: [
-        for (final (i, row) in rows.indexed) ...[
-          if (i > 0) Container(height: 1, color: colors.divider),
-          row,
-        ],
-      ],
-    ),
-  );
+  /// table·kv 공통 카드(r16)
+  Widget _card(List<Widget> rows) => DividedCard(radius: 16, rows: rows);
 
   /// table 행: padding 11/14, 왼쪽(폭 58: 이름 700·12 + 4 + 배지) + 10 + 오른쪽(500·12 h1.55 body)
   Widget _tableRow(BuildContext context, LegalTableRow row) => Padding(
@@ -358,13 +304,7 @@ class _DocumentView extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                row.name,
-                style: context.typo.caption1W600.copyWith(
-                  fontWeight: context.typo.bold,
-                  color: colors.text,
-                ),
-              ),
+              Text(row.name, style: context.typo.w700(12, color: colors.text)),
               const SizedBox(height: 4),
               _badge(context, row),
             ],
@@ -374,10 +314,7 @@ class _DocumentView extends StatelessWidget {
         Expanded(
           child: Text(
             row.detail,
-            style: context.typo.caption1W500.copyWith(
-              height: 1.55,
-              color: colors.body,
-            ),
+            style: context.typo.w500(12, height: 1.55, color: colors.body),
           ),
         ),
       ],
@@ -393,9 +330,8 @@ class _DocumentView extends StatelessWidget {
     ),
     child: Text(
       row.badge,
-      style: context.typo.caption2W600.copyWith(
-        fontSize: 9.5,
-        fontWeight: context.typo.bold,
+      style: context.typo.w700(
+        9.5,
         color: row.isRequired ? colors.coral : colors.textFaint,
       ),
     ),
@@ -407,14 +343,8 @@ class _DocumentView extends StatelessWidget {
     child: Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          row.label,
-          style: context.typo.caption1W600.copyWith(color: colors.textFaint),
-        ),
-        Text(
-          row.value,
-          style: context.typo.caption1W600.copyWith(color: colors.arrow),
-        ),
+        Text(row.label, style: context.typo.w600(12, color: colors.textFaint)),
+        Text(row.value, style: context.typo.w600(12, color: colors.arrow)),
       ],
     ),
   );
@@ -426,7 +356,6 @@ class _LegalColors {
   const _LegalColors({
     required this.surface,
     required this.border,
-    required this.divider,
     required this.text,
     required this.body,
     required this.textFaint,
@@ -443,7 +372,6 @@ class _LegalColors {
     return _LegalColors(
       surface: c.background.surface,
       border: c.line.normal,
-      divider: c.line.alternative,
       text: c.label.normal,
       body: dark ? Palette.darkTextBody : Palette.labelNeutral,
       textFaint: dark ? Palette.darkTextMuted : Palette.labelAssistive,
@@ -457,7 +385,6 @@ class _LegalColors {
 
   final Color surface;
   final Color border;
-  final Color divider;
   final Color text;
   final Color body;
   final Color textFaint;

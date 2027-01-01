@@ -41,17 +41,10 @@ class DesignChip extends StatelessWidget {
       ),
       DesignChipStyle.coral => (c.primary.normal, c.static.white, null),
     };
-    final text = Text(
-      label,
-      style: context.typo.caption1W600.copyWith(
-        fontSize: 11.5,
-        height: 1.2,
-        color: fg,
-        fontWeight: style == DesignChipStyle.outline
-            ? context.typo.semiBold
-            : context.typo.bold,
-      ),
-    );
+    final typo = style == DesignChipStyle.outline
+        ? context.typo.w600(11.5)
+        : context.typo.w700(11.5);
+    final text = Text(label, style: typo.copyWith(color: fg));
     final chip = Container(
       padding: padding,
       decoration: BoxDecoration(

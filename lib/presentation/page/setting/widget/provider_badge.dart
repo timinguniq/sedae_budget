@@ -35,14 +35,7 @@ class ProviderBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(CSize.pill.radius),
         border: border == null ? null : Border.all(color: border),
       ),
-      child: Text(
-        provider.label,
-        style: context.typo.caption2W600.copyWith(
-          fontSize: 10.5,
-          fontWeight: context.typo.bold,
-          color: fg,
-        ),
-      ),
+      child: Text(provider.label, style: context.typo.w700(10.5, color: fg)),
     );
   }
 }

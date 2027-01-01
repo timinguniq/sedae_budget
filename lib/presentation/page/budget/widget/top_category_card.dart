@@ -33,7 +33,8 @@ class TopCategoryCard extends StatelessWidget {
           if (top.isEmpty)
             Text(
               '아직 지출이 없어요',
-              style: context.typo.caption1W500.copyWith(
+              style: context.typo.w500(
+                12,
                 color: context.color.label.assistive,
               ),
             )
@@ -69,19 +70,15 @@ class TopCategoryCard extends StatelessWidget {
           children: [
             Text(
               cat.label,
-              style: context.typo.caption1W600.copyWith(
-                fontSize: 12.5,
-                color: context.color.label.normal,
-              ),
+              style: context.typo.w600(12.5, color: context.color.label.normal),
             ),
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
                   WonText.full.of(amount),
-                  style: context.typo.caption1W600.copyWith(
-                    fontSize: 12.5,
-                    fontWeight: context.typo.bold,
+                  style: context.typo.w700(
+                    12.5,
                     color: context.color.label.normal,
                   ),
                 ),

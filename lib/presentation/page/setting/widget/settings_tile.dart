@@ -27,17 +27,14 @@ class SettingsTile extends StatelessWidget {
           children: [
             Text(
               label,
-              style: context.typo.label2W600.copyWith(
-                fontSize: 13.5,
-                color: context.color.label.normal,
-              ),
+              style: context.typo.w600(13.5, color: context.color.label.normal),
             ),
             const Spacer(),
             if (value != null) ...[
               Text(
                 value!,
-                style: context.typo.caption1W600.copyWith(
-                  fontSize: 12.5,
+                style: context.typo.w600(
+                  12.5,
                   color: context.color.label.assistive,
                 ),
               ),
@@ -47,9 +44,8 @@ class SettingsTile extends StatelessWidget {
                 (onTap != null
                     ? Text(
                         '›',
-                        style: context.typo.body2W600.copyWith(
-                          fontWeight: context.typo.bold,
-                          height: 1,
+                        style: context.typo.w700(
+                          15,
                           color: context.color.label.disable,
                         ),
                       )

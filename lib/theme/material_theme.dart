@@ -16,40 +16,32 @@ ThemeData materialTheme(AppTheme theme) {
     scaffoldBackgroundColor: theme.color.background.normal,
     iconTheme: _iconThemeData(theme),
     inputDecorationTheme: _inputDecorationTheme(theme),
-    appBarTheme: _appBarTheme(theme),
-    bottomNavigationBarTheme: _bottomNavigationBarTheme(theme),
     bottomSheetTheme: _bottomSheetThemeData(theme),
     dividerTheme: _dividerTheme(theme),
-    drawerTheme: _drawerTheme(theme),
     filledButtonTheme: _filledButtonTheme(theme),
-    floatingActionButtonTheme: _floatingActionButtonTheme(theme),
     progressIndicatorTheme: _progressIndicatorThemeData(theme),
     sliderTheme: _sliderThemeData(theme),
     switchTheme: _switchThemeData(theme),
-    tabBarTheme: _tabBarTheme(theme),
   );
 }
 
 InputDecorationTheme _inputDecorationTheme(AppTheme theme) {
   return InputDecorationTheme(
-    labelStyle: theme.typo.body1W500.copyWith(
-      color: theme.color.primary.strong,
-    ),
-    helperStyle: theme.typo.label2W400.copyWith(
-      color: theme.color.label.alternative,
-    ),
-    helperMaxLines: 2,
-    hintStyle: theme.typo.body1W500.copyWith(
-      color: theme.color.label.assistive,
-    ),
-    hintFadeDuration: const Duration(milliseconds: 100),
-    errorStyle: theme.typo.label2W400.copyWith(
-      color: theme.color.primary.strong,
-    ),
-    errorMaxLines: 2,
+    // 이름표와 오류는 날짜 창의 직접 입력칸이 쓴다.
+    labelStyle: theme.typo.w500(16, color: theme.color.primary.strong),
     floatingLabelBehavior: FloatingLabelBehavior.never,
+    errorStyle: theme.typo.w400(14, color: theme.color.primary.strong),
+    errorMaxLines: 2,
+    hintStyle: theme.typo.w500(16, color: theme.color.label.assistive),
+    // 입력칸 아래의 글자 수. 비워 두면 Material 기본 글꼴로 그린다.
+    counterStyle: theme.typo.w400(14, color: theme.color.label.alternative),
+    hintFadeDuration: const Duration(milliseconds: 100),
     contentPadding: const EdgeInsets.symmetric(horizontal: 25, vertical: 17),
     errorBorder: OutlineInputBorder(
+      borderSide: BorderSide(width: 3, color: theme.color.primary.strong),
+      borderRadius: BorderRadius.circular(10),
+    ),
+    focusedErrorBorder: OutlineInputBorder(
       borderSide: BorderSide(width: 3, color: theme.color.primary.strong),
       borderRadius: BorderRadius.circular(10),
     ),
@@ -57,30 +49,10 @@ InputDecorationTheme _inputDecorationTheme(AppTheme theme) {
       borderSide: BorderSide(width: 3, color: theme.color.label.strong),
       borderRadius: BorderRadius.circular(10),
     ),
-    focusedErrorBorder: OutlineInputBorder(
-      borderSide: BorderSide(width: 3, color: theme.color.primary.strong),
-      borderRadius: BorderRadius.circular(10),
-    ),
-    disabledBorder: OutlineInputBorder(
-      borderSide: BorderSide(color: theme.color.label.assistive),
-      borderRadius: BorderRadius.circular(10),
-    ),
     enabledBorder: OutlineInputBorder(
       borderSide: BorderSide(color: theme.color.label.assistive),
       borderRadius: BorderRadius.circular(10),
     ),
-    alignLabelWithHint: true,
-  );
-}
-
-AppBarTheme _appBarTheme(AppTheme theme) {
-  return AppBarTheme(
-    backgroundColor: theme.color.background.normal,
-    surfaceTintColor: Colors.transparent,
-    scrolledUnderElevation: 0,
-    iconTheme: _iconThemeData(theme),
-    actionsIconTheme: _iconThemeData(theme),
-    centerTitle: true,
   );
 }
 
@@ -98,7 +70,7 @@ FilledButtonThemeData _filledButtonTheme(AppTheme theme) {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
-          textStyle: theme.typo.body1W600.copyWith(fontWeight: theme.typo.bold),
+          textStyle: theme.typo.w700(16),
           shadowColor: theme.deco.coralShadow.first.color,
         ).copyWith(
           // 누를 수 없으면 그림자도 없다.
@@ -110,23 +82,7 @@ FilledButtonThemeData _filledButtonTheme(AppTheme theme) {
 }
 
 IconThemeData _iconThemeData(AppTheme theme) {
-  return IconThemeData(
-    size: IconSize.md.getIconSize(),
-    color: theme.color.line.strong,
-  );
-}
-
-BottomNavigationBarThemeData _bottomNavigationBarTheme(AppTheme theme) {
-  return BottomNavigationBarThemeData(
-    backgroundColor: theme.color.background.normal,
-    selectedLabelStyle: theme.typo.caption2W500,
-    unselectedLabelStyle: theme.typo.caption2W500,
-    selectedItemColor: theme.color.primary.strong,
-    unselectedItemColor: theme.color.line.strong,
-    showSelectedLabels: true,
-    showUnselectedLabels: true,
-    type: BottomNavigationBarType.fixed,
-  );
+  return IconThemeData(size: 24, color: theme.color.line.strong);
 }
 
 BottomSheetThemeData _bottomSheetThemeData(AppTheme theme) {
@@ -147,35 +103,11 @@ DividerThemeData _dividerTheme(AppTheme theme) {
   );
 }
 
-DrawerThemeData _drawerTheme(AppTheme theme) {
-  return DrawerThemeData(
-    elevation: 0,
-    backgroundColor: theme.color.background.normal,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
-  );
-}
-
-FloatingActionButtonThemeData _floatingActionButtonTheme(AppTheme theme) {
-  return FloatingActionButtonThemeData(
-    foregroundColor: theme.color.background.normal,
-    backgroundColor: theme.color.primary.normal,
-    elevation: 0,
-    focusElevation: 0,
-    hoverElevation: 0,
-    disabledElevation: 0,
-    highlightElevation: 0,
-    shape: const CircleBorder(),
-    iconSize: IconSize.md.getIconSize(),
-    sizeConstraints: const BoxConstraints.tightFor(width: 56, height: 56),
-  );
-}
-
 ProgressIndicatorThemeData _progressIndicatorThemeData(AppTheme theme) {
   return ProgressIndicatorThemeData(
     color: theme.color.line.strong,
     linearTrackColor: theme.color.line.normal,
     linearMinHeight: 2,
-    refreshBackgroundColor: theme.color.background.alternative,
   );
 }
 
@@ -210,18 +142,6 @@ SwitchThemeData _switchThemeData(AppTheme theme) {
     trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
     trackOutlineWidth: const WidgetStatePropertyAll(0),
   );
-}
-
-TabBarThemeData _tabBarTheme(AppTheme theme) {
-  return TabBarTheme(
-    indicatorColor: theme.color.primary.strong,
-    indicatorSize: TabBarIndicatorSize.tab,
-    dividerColor: Colors.transparent,
-    labelColor: theme.color.primary.strong,
-    labelStyle: theme.typo.label2W600,
-    unselectedLabelColor: theme.color.label.strong,
-    unselectedLabelStyle: theme.typo.label2W500,
-  ).data;
 }
 
 /// 흰 원 + 코랄 테두리 썸 (테두리 색은 [SliderThemeData.thumbColor]).

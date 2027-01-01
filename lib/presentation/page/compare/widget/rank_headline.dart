@@ -19,8 +19,8 @@ class RankHeadline extends StatelessWidget {
       children: [
         Text(
           r.headlineLead,
-          style: context.typo.caption1W600.copyWith(
-            fontSize: 12.5,
+          style: context.typo.w600(
+            12.5,
             color: context.color.label.alternative,
           ),
         ),
@@ -32,21 +32,10 @@ class RankHeadline extends StatelessWidget {
           children: [
             Text(
               number,
-              style: context.typo.amountDisplay.copyWith(
-                fontSize: 46,
-                height: 1.1,
-                letterSpacing: -2,
-                color: coral,
-              ),
+              style: context.typo.w800(46, letterSpacing: -2, color: coral),
             ),
             const SizedBox(width: 5),
-            Text(
-              unit,
-              style: context.typo.heading2W700.copyWith(
-                fontWeight: context.typo.extraBold,
-                color: coral,
-              ),
-            ),
+            Text(unit, style: context.typo.w800(20, color: coral)),
           ],
         ),
         const SizedBox(height: 3),
@@ -58,11 +47,7 @@ class RankHeadline extends StatelessWidget {
           ),
           child: Text(
             r.sideText,
-            style: context.typo.caption1W600.copyWith(
-              fontSize: 11.5,
-              fontWeight: context.typo.bold,
-              color: context.color.static.white,
-            ),
+            style: context.typo.w700(11.5, color: context.color.static.white),
           ),
         ),
       ],

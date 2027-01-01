@@ -48,16 +48,16 @@ class CategoryRow extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: context.typo.label2W600.copyWith(
-                    fontSize: 13,
+                  style: context.typo.w600(
+                    13,
                     color: context.color.label.normal,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   '${(share * 100).round()}%',
-                  style: context.typo.caption2W500.copyWith(
-                    fontSize: 10.5,
+                  style: context.typo.w500(
+                    10.5,
                     color: context.color.label.assistive,
                   ),
                 ),
@@ -69,11 +69,7 @@ class CategoryRow extends StatelessWidget {
             children: [
               Text(
                 WonText.plain.of(amount),
-                style: context.typo.label2W600.copyWith(
-                  fontSize: 13,
-                  fontWeight: context.typo.extraBold,
-                  color: context.color.label.normal,
-                ),
+                style: context.typo.w800(13, color: context.color.label.normal),
               ),
               if (peer case final peer?) ...[
                 const SizedBox(height: 2),

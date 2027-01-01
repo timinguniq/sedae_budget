@@ -74,13 +74,11 @@ class AmountKeypad extends StatelessWidget {
             : Text(
                 k,
                 style: doubleZero
-                    ? context.typo.heading1W600.copyWith(
-                        fontSize: 19,
+                    ? context.typo.w600(
+                        19,
                         color: context.color.label.alternative,
                       )
-                    : context.typo.heading1W600.copyWith(
-                        color: context.color.label.normal,
-                      ),
+                    : context.typo.w600(22, color: context.color.label.normal),
               ),
       ),
     );
