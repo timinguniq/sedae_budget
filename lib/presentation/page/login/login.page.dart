@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +9,9 @@ import 'package:sedae_budget/presentation/page/login/login.view_model.dart';
 import 'package:sedae_budget/presentation/page/login/widget/social_login_button.dart';
 import 'package:sedae_budget/presentation/presentation.dart';
 import 'package:sedae_budget/theme/theme.dart';
+
+/// Apple 로그인은 iOS 앱에만 둔다. App Store 심사 지침 4.8이 요구하는 곳이 여기뿐이고, 버튼도 iOS가 그린다.
+bool get _isIOSApp => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
 
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
@@ -33,38 +37,41 @@ class _LoginPageState extends ConsumerState<LoginPage> with UserActionRunner {
         child: Column(
           children: [
             Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const MascotDongle(size: 88),
-                  const SizedBox(height: 22),
-                  Text(
-                    '세대 가계부',
-                    style: context.typo.titleW700.copyWith(
-                      fontWeight: context.typo.extraBold,
-                      letterSpacing: -0.7,
-                      color: context.color.label.normal,
+              // 작은 화면에서 자리가 모자라면 버튼 대신 이 영역을 줄인다.
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Column(
+                  children: [
+                    const MascotDongle(size: 88),
+                    const SizedBox(height: 22),
+                    Text(
+                      '세대 가계부',
+                      style: context.typo.titleW700.copyWith(
+                        fontWeight: context.typo.extraBold,
+                        letterSpacing: -0.7,
+                        color: context.color.label.normal,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 9),
-                  Text(
-                    '내 또래는 얼마나 쓸까?',
-                    style: context.typo.label2W600.copyWith(
-                      fontWeight: context.typo.bold,
-                      color: context.color.primary.normal,
+                    const SizedBox(height: 9),
+                    Text(
+                      '내 또래는 얼마나 쓸까?',
+                      style: context.typo.label2W600.copyWith(
+                        fontWeight: context.typo.bold,
+                        color: context.color.primary.normal,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    '또래·세대 평균과 내 소비를\n나란히 비교하는 가계부',
-                    textAlign: TextAlign.center,
-                    style: context.typo.caption1W500.copyWith(
-                      fontSize: 12.5,
-                      height: 1.55,
-                      color: context.color.label.assistive,
+                    const SizedBox(height: 8),
+                    Text(
+                      '또래·세대 평균과 내 소비를\n나란히 비교하는 가계부',
+                      textAlign: TextAlign.center,
+                      style: context.typo.caption1W500.copyWith(
+                        fontSize: 12.5,
+                        height: 1.55,
+                        color: context.color.label.assistive,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
             if (expired) ...[
@@ -78,7 +85,8 @@ class _LoginPageState extends ConsumerState<LoginPage> with UserActionRunner {
               const SizedBox(height: 12),
             ],
             for (final p in AuthProvider.values)
-              SocialLoginButton(provider: p, onTap: () => _signIn(p)),
+              if (p != AuthProvider.apple || _isIOSApp)
+                SocialLoginButton(provider: p, onTap: () => _signIn(p)),
             const SizedBox(height: 7),
             const _TermsNotice(),
           ],

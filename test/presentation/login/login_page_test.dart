@@ -1,11 +1,14 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sedae_budget/entity/entity.dart';
 import 'package:sedae_budget/presentation/page/login/login.page.dart';
 import 'package:sedae_budget/presentation/page/login/login.view_model.dart';
+import 'package:sedae_budget/presentation/page/login/widget/apple_login_button.dart';
 import 'package:sedae_budget/theme/theme.dart';
 
+import '../../helper/fake_platform_views.dart';
 import '../../helper/fakes.dart';
 
 /// 로그인 교환이 서버 오류(500, 바디 문구 [message])로 실패하는 서버.
@@ -124,11 +127,90 @@ void main() {
     expect(find.text('카카오로 시작하기'), findsOneWidget);
     expect(find.text('네이버로 시작하기'), findsOneWidget);
     expect(find.text('Google로 시작하기'), findsOneWidget);
+    // Apple 로그인은 iOS에만 있다.
+    expect(find.byType(AppleLoginButton), findsNothing);
 
     await t.tap(find.text('카카오로 시작하기'));
     await t.settle();
     expect(container.read(authProvider).value?.provider, AuthProvider.kakao);
   });
+
+  // App Store 심사 지침 4.8: 소셜 로그인을 쓰는 iOS 앱은 Apple 로그인도 제공한다.
+  testWidgets('iOS에서는 네 번째 버튼으로 Apple 로그인을 할 수 있다', (t) async {
+    FakePlatformViews.install();
+    t.view.physicalSize = const Size(390, 844);
+    t.view.devicePixelRatio = 1.0;
+    addTearDown(t.view.reset);
+    final container = fakeContainer();
+    await t.pumpWidget(
+      fakeScope(
+        container,
+        MaterialApp(
+          home: const LoginPage(),
+          theme: materialTheme(LightTheme()),
+        ),
+      ),
+    );
+    await t.pump();
+
+    final apple = t.getRect(find.byType(AppleLoginButton));
+    final google = t.getRect(
+      find.ancestor(
+        of: find.text('Google로 시작하기'),
+        matching: find.byType(InkWell),
+      ),
+    );
+    // 자리가 넉넉하면 브랜드 영역은 디자인 크기 그대로다.
+    expect(t.getRect(find.byType(MascotDongle)).width, moreOrLessEquals(88));
+    // 다른 버튼보다 작으면 안 된다(Apple 규정).
+    expect(apple.size, google.size);
+    expect(apple.top, greaterThan(google.bottom));
+
+    await t.tap(find.byType(AppleLoginButton));
+    await t.settle();
+    expect(container.read(authProvider).value?.provider, AuthProvider.apple);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  // iOS 15를 쓸 수 있는 가장 작은 iPhone(SE 1세대). 버튼 네 개에 만료 안내까지 뜨면 24px 넘쳤다.
+  testWidgets('가장 작은 iPhone에서 만료 안내가 떠도 넘치지 않는다', (t) async {
+    FakePlatformViews.install();
+    // 테스트 기본 글꼴은 실제보다 넓어 줄이 더 바뀐다. 앱 글꼴로 잰다.
+    final pretendard = FontLoader('Pretendard');
+    for (final weight in ['Medium', 'SemiBold', 'Bold', 'ExtraBold']) {
+      pretendard.addFont(rootBundle.load('asset/font/Pretendard-$weight.otf'));
+    }
+    await t.runAsync(pretendard.load);
+    t.view.physicalSize = const Size(320, 568);
+    t.view.devicePixelRatio = 1.0;
+    t.view.padding = const FakeViewPadding(top: 20);
+    addTearDown(t.view.reset);
+    final container = fakeContainer();
+    container.read(sessionExpiredProvider.notifier).mark();
+
+    await t.pumpWidget(
+      fakeScope(
+        container,
+        MaterialApp(
+          home: const LoginPage(),
+          theme: materialTheme(LightTheme()),
+        ),
+      ),
+    );
+    await t.pump();
+
+    expect(t.takeException(), isNull);
+    // 브랜드 영역이 줄어 상태 표시줄과 만료 안내 사이에 들어간다.
+    final expired = t.getRect(find.text('로그인이 만료됐어요. 다시 로그인해 주세요'));
+    expect(t.getRect(find.byType(MascotDongle)).top, greaterThanOrEqualTo(20));
+    expect(
+      t.getRect(find.textContaining('나란히 비교하는 가계부')).bottom,
+      lessThanOrEqualTo(expired.top),
+    );
+    expect(
+      t.getRect(find.textContaining('동의하는 것으로 간주됩니다')).bottom,
+      lessThanOrEqualTo(568),
+    );
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   // 핸드오프: 두 낱말은 밑줄 링크(600, #8C857D), 나머지 글자는 그대로(500·10.5, #B8B0A8).
   testWidgets('고지문의 이용약관·개인정보처리방침은 밑줄 링크다', (t) async {
