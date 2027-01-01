@@ -137,19 +137,8 @@ class TransactionDraft {
     final recorded = custom?.base ?? base;
     final trimmed = memo.trim();
     final memoOrNull = trimmed.isEmpty ? null : trimmed;
-    final e = existing;
-    if (e == null) {
-      return Transaction.create(
-        id: id,
-        amount: amount,
-        base: recorded,
-        date: date,
-        type: type,
-        memo: memoOrNull,
-        customCategoryId: customId,
-      );
-    }
-    return e.copyWith(
+    return Transaction(
+      id: id,
       amount: amount,
       base: recorded,
       date: date,

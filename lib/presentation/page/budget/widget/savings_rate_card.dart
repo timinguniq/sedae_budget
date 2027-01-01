@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:sedae_budget/entity/entity.dart';
 import 'package:sedae_budget/presentation/widget/common/peer_text.dart';
+import 'package:sedae_budget/presentation/widget/common/percent_text.dart';
 import 'package:sedae_budget/theme/theme.dart';
 
 /// 홈 저축률 카드: 44px 도넛 + "{달} 저축률 N% / 또래 평균 M% · …".
@@ -45,7 +46,7 @@ class SavingsRateCard extends StatelessWidget {
                   stroke: 6,
                 ),
                 Text(
-                  '$rate%',
+                  rate.percentText,
                   style: context.typo.caption2W600.copyWith(
                     fontSize: 11,
                     fontWeight: context.typo.extraBold,
@@ -61,7 +62,7 @@ class SavingsRateCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '$label 저축률 $rate%',
+                  '$label 저축률 ${rate.percentText}',
                   style: context.typo.sectionTitle.copyWith(
                     color: context.color.label.normal,
                   ),

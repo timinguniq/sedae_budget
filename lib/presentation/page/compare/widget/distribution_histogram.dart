@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:sedae_budget/entity/entity.dart';
 import 'package:sedae_budget/theme/theme.dart';
 
-/// 또래 월지출 분포 15버킷 막대 + 내 위치 마스코트 마커 + 축선·3분할 라벨. 통계는 서버(PeerStatsRepository).
+/// 또래 월지출 분포 15버킷 막대 + 내 위치 마스코트 마커 + 축선·라벨('평균'은 평균 막대 아래). 통계는 서버(PeerStatsRepository).
 class DistributionHistogram extends StatelessWidget {
   const DistributionHistogram({
     super.key,
@@ -105,17 +105,71 @@ class DistributionHistogram extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 7),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        Stack(
           children: [
-            Text('적게 씀', style: axisLabel),
-            Text('평균', style: axisLabel),
-            Text('많이 씀', style: axisLabel),
+            Text('', style: axisLabel), // 높이는 글자 한 줄이다
+            Positioned.fill(
+              child: CustomMultiChildLayout(
+                delegate: _AxisLabelLayout(
+                  average:
+                      (stats.bucketIndexOf(stats.avgMonthlyExpense, buckets) +
+                          0.5) /
+                      buckets,
+                ),
+                children: [
+                  for (final (slot, text) in [
+                    (_AxisLabel.low, '적게 씀'),
+                    (_AxisLabel.average, '평균'),
+                    (_AxisLabel.high, '많이 씀'),
+                  ])
+                    LayoutId(
+                      id: slot,
+                      child: Text(text, style: axisLabel),
+                    ),
+                ],
+              ),
+            ),
           ],
         ),
       ],
     );
   }
+}
+
+enum _AxisLabel { low, average, high }
+
+/// 축 아래 글자. '적게 씀'·'많이 씀'은 양 끝에, '평균'은 또래 평균이 든 막대 아래에 두고
+/// 양 끝 글자와 겹칠 때만 비켜 놓는다.
+class _AxisLabelLayout extends MultiChildLayoutDelegate {
+  _AxisLabelLayout({required this.average});
+
+  /// 평균이 든 막대의 가운데. 축의 왼쪽 끝이 0, 오른쪽 끝이 1.
+  final double average;
+
+  static const _gap = 6.0;
+
+  @override
+  void performLayout(Size size) {
+    final loose = BoxConstraints.loose(size);
+    final low = layoutChild(_AxisLabel.low, loose);
+    final label = layoutChild(_AxisLabel.average, loose);
+    final high = layoutChild(_AxisLabel.high, loose);
+    positionChild(_AxisLabel.low, Offset.zero);
+    positionChild(
+      _AxisLabel.average,
+      Offset(
+        (size.width * average - label.width / 2).clamp(
+          low.width + _gap,
+          size.width - high.width - _gap - label.width,
+        ),
+        0,
+      ),
+    );
+    positionChild(_AxisLabel.high, Offset(size.width - high.width, 0));
+  }
+
+  @override
+  bool shouldRelayout(_AxisLabelLayout old) => old.average != average;
 }
 
 /// 26px 코랄 마스코트 마커(배경색 2.5px 테두리 + 코랄 그림자).

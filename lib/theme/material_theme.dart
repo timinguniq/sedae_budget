@@ -87,18 +87,25 @@ AppBarTheme _appBarTheme(AppTheme theme) {
 /// 디자인 기본 버튼: h54 / r16 / 코랄 + 코랄 그림자 / 700·16
 FilledButtonThemeData _filledButtonTheme(AppTheme theme) {
   return FilledButtonThemeData(
-    style: FilledButton.styleFrom(
-      backgroundColor: theme.color.primary.normal,
-      foregroundColor: theme.color.static.white,
-      disabledBackgroundColor: theme.color.fill.grey,
-      disabledForegroundColor: theme.color.label.assistive,
-      minimumSize: const Size(64, 54),
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      textStyle: theme.typo.body1W600.copyWith(fontWeight: theme.typo.bold),
-      elevation: 6,
-      shadowColor: theme.deco.coralShadow.first.color,
-    ),
+    style:
+        FilledButton.styleFrom(
+          backgroundColor: theme.color.primary.normal,
+          foregroundColor: theme.color.static.white,
+          disabledBackgroundColor: theme.color.fill.grey,
+          disabledForegroundColor: theme.color.label.assistive,
+          minimumSize: const Size(64, 54),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          textStyle: theme.typo.body1W600.copyWith(fontWeight: theme.typo.bold),
+          shadowColor: theme.deco.coralShadow.first.color,
+        ).copyWith(
+          // 누를 수 없으면 그림자도 없다.
+          elevation: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.disabled) ? 0 : 6,
+          ),
+        ),
   );
 }
 
@@ -127,11 +134,8 @@ BottomSheetThemeData _bottomSheetThemeData(AppTheme theme) {
     modalBackgroundColor: theme.color.background.normal,
     modalBarrierColor: theme.color.material.scrim40,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(15)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
     ),
-    showDragHandle: true,
-    dragHandleColor: theme.color.static.black,
-    dragHandleSize: const Size(48, 4),
   );
 }
 

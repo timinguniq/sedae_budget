@@ -77,7 +77,7 @@ class ReportPage extends ConsumerWidget {
                   Expanded(
                     child: _StatTile(
                       label: '저축률',
-                      value: savingsRate == null ? '—' : '$savingsRate%',
+                      value: savingsRate?.percentText ?? '—',
                     ),
                   ),
                   const SizedBox(width: 9),

@@ -322,6 +322,17 @@ void main() {
     expect(find.text('10 / 10'), findsOneWidget);
   });
 
+  // 이전에는 테마의 검은 손잡이가 디자인 손잡이 위에 하나 더 그려져, 시트 내용이 48px 내려가 있었다.
+  testWidgets('시트의 손잡이는 디자인 손잡이 하나뿐이다', (tester) async {
+    await pumpPage(tester, customs: const []);
+    await tester.tap(find.byKey(const Key('category-add-button')));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getTopLeft(find.byType(CategoryEditSheet)).dy,
+      tester.getTopLeft(find.byType(BottomSheet)).dy,
+    );
+  });
+
   // 서버는 저장했는데 응답을 잃었다. 다시 누르면 같은 카테고리로 저장돼 이름이 겹친다고 막히지 않는다.
   testWidgets('응답을 잃은 뒤 다시 누르면 카테고리 하나로 저장하고 닫힌다', (tester) async {
     final server = await pumpPage(tester, customs: const []);

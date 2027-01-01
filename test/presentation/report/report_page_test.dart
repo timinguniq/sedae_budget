@@ -75,6 +75,26 @@ void main() {
     });
   });
 
+  testWidgets('번 것보다 많이 쓰면 저축률을 −로 보인다', (tester) async {
+    await _pumpReport(
+      tester,
+      transactions: [
+        for (final (amount, type) in [
+          (800000, TransactionType.expense),
+          (500000, TransactionType.income),
+        ])
+          Transaction.create(
+            amount: amount,
+            base: BudgetCategory.groceries,
+            date: _monthsAgo(0, 1),
+            type: type,
+          ),
+      ],
+    );
+    expect(find.text('−60%'), findsOneWidget);
+    expect(find.text('160%'), findsOneWidget); // 소득 대비 지출
+  });
+
   // 추이 막대는 달을 나란히 놓으므로 이번 달 막대도 '이번 달'이 아니라 'M월'이다.
   testWidgets('최근 6개월 추이의 이번 달 막대는 M월로 보인다', (tester) async {
     await _pumpReport(tester);

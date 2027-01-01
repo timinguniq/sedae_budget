@@ -5,6 +5,7 @@ import 'package:sedae_budget/entity/entity.dart';
 part 'transaction_dto.g.dart';
 
 /// `/v1/transactions` 응답 한 건. 일시는 서버가 UTC로 준다.
+/// 서버가 정하는 `createdAt`·`updatedAt`은 앱이 쓰지 않아 읽지 않는다.
 @JsonSerializable(createToJson: false)
 class TransactionDto {
   const TransactionDto({
@@ -15,8 +16,6 @@ class TransactionDto {
     required this.type,
     this.memo,
     this.customCategoryId,
-    required this.createdAt,
-    required this.updatedAt,
   });
 
   factory TransactionDto.fromJson(Map<String, dynamic> json) =>
@@ -29,8 +28,6 @@ class TransactionDto {
   final TransactionType type;
   final String? memo;
   final String? customCategoryId;
-  final DateTime createdAt;
-  final DateTime updatedAt;
 
   /// 서버 응답(UTC) → 엔티티(로컬 시각). 모르는 분류 id(서버가 늘린 분류, 수입에 적힌 아무 값)는
   /// 기타로 읽는다 — 지출은 합계에서 빠지지 않고, 수입의 분류는 앱이 쓰지 않는다.
@@ -42,12 +39,10 @@ class TransactionDto {
     type: type,
     memo: memo,
     customCategoryId: customCategoryId,
-    createdAt: createdAt.toLocal(),
-    updatedAt: updatedAt.toLocal(),
   );
 }
 
-/// PUT 바디. id/createdAt/updatedAt은 서버 소관이라 보내지 않는다.
+/// PUT 바디. id는 경로로 보낸다.
 @JsonSerializable(createFactory: false)
 class TransactionBodyDto {
   const TransactionBodyDto({

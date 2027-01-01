@@ -4,7 +4,7 @@ import 'package:sedae_budget/entity/budget/transaction.dart';
 import 'package:sedae_budget/entity/budget/transaction_type.dart';
 
 void main() {
-  test('create sets uuid id and placeholder timestamps', () {
+  test('create sets uuid id', () {
     final tx = Transaction.create(
       amount: 12000,
       base: BudgetCategory.transport,
@@ -14,6 +14,5 @@ void main() {
     );
     expect(tx.id, isNotEmpty);
     expect(tx.amount, 12000);
-    expect(tx.createdAt, tx.updatedAt);
   });
 }

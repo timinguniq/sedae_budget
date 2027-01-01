@@ -33,17 +33,19 @@ void main() {
     repo = server.transactions;
   });
 
-  test('upsert returns Success with server-stamped local timestamps', () async {
-    final tx = _tx(DateTime(2026, 9, 6));
-    final res = await repo.upsert(tx);
-    expect(res, isA<Success<Transaction>>());
-    final saved = (res as Success<Transaction>).data;
-    expect(saved.id, tx.id);
-    expect(saved.amount, 1000);
-    expect(saved.memo, 'm');
-    expect(saved.date, DateTime(2026, 9, 6));
-    expect(saved.createdAt.isUtc, isFalse);
-  });
+  test(
+    'upsert returns Success with the saved transaction in local time',
+    () async {
+      final tx = _tx(DateTime(2026, 9, 6));
+      final res = await repo.upsert(tx);
+      expect(res, isA<Success<Transaction>>());
+      final saved = (res as Success<Transaction>).data;
+      expect(saved.id, tx.id);
+      expect(saved.amount, 1000);
+      expect(saved.memo, 'm');
+      expect(saved.date, DateTime(2026, 9, 6));
+    },
+  );
 
   test('한 달 범위는 그 달의 거래만 최신순으로 돌려준다', () async {
     await repo.upsert(_tx(DateTime(2026, 9, 1), amount: 1));
