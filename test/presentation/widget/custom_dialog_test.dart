@@ -16,7 +16,7 @@ void main() {
         color: const Color(0xFFE6E1D8),
         labelColor: const Color(0xFF6F6862),
       ),
-      CDialogButton(label: '삭제', result: true),
+      CDialogButton(label: '삭제하기', result: true),
     ],
   );
 
@@ -28,7 +28,7 @@ void main() {
     testWidgets('버튼은 앱 기본 버튼 모양이다($direction)', (t) async {
       await t.pumpPart(dialog(direction));
 
-      for (final label in ['취소', '삭제']) {
+      for (final label in ['취소', '삭제하기']) {
         final button = find.ancestor(
           of: find.text(label),
           matching: find.byType(FilledButton),
@@ -44,7 +44,7 @@ void main() {
           reason: label,
         );
       }
-      // 두 버튼의 폭은 같다.
+      // 글자 수가 달라도 두 버튼의 폭은 같다.
       final widths = t
           .widgetList<FilledButton>(find.byType(FilledButton))
           .map((b) => t.getSize(find.byWidget(b)).width)
@@ -57,7 +57,7 @@ void main() {
     await t.pumpPart(dialog(Axis.horizontal));
     expect(buttonOf(t, '취소').color, const Color(0xFFE6E1D8));
     expect(buttonOf(t, '취소').elevation, 0);
-    expect(buttonOf(t, '삭제').color, const Color(0xFFF2603C));
-    expect(buttonOf(t, '삭제').elevation, greaterThan(0));
+    expect(buttonOf(t, '삭제하기').color, const Color(0xFFF2603C));
+    expect(buttonOf(t, '삭제하기').elevation, greaterThan(0));
   });
 }

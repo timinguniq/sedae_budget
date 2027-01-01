@@ -506,6 +506,8 @@ void main() {
         )
         .decoration;
     expect(decoration.errorText, isNotNull);
+    // 입력칸을 채우면 이름표가 테두리 위로 떠오르지 않는다.
+    expect(decoration.floatingLabelBehavior, FloatingLabelBehavior.never);
     final error = tester.renderObject<RenderParagraph>(
       find.text(decoration.errorText!),
     );
