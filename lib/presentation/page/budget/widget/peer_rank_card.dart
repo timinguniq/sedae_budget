@@ -34,8 +34,8 @@ class PeerRankCard extends StatelessWidget {
               ),
               Text(
                 '자세히 ›',
-                style: context.typo.caption2W600.copyWith(
-                  fontSize: 11,
+                style: context.typo.w600(
+                  11,
                   color: context.color.label.assistive,
                 ),
               ),
@@ -59,7 +59,8 @@ class PeerRankCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Text(
                   r.placeText,
-                  style: context.typo.caption1W600.copyWith(
+                  style: context.typo.w600(
+                    12,
                     color: context.color.label.alternative,
                   ),
                 ),
@@ -133,9 +134,6 @@ class PeerRankCard extends StatelessWidget {
 
   Widget _axisLabel(BuildContext context, String text) => Text(
     text,
-    style: context.typo.caption2W500.copyWith(
-      fontSize: 9,
-      color: context.color.label.disable,
-    ),
+    style: context.typo.w500(9, color: context.color.label.disable),
   );
 }

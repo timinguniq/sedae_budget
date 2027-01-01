@@ -10,7 +10,6 @@ class LightTheme implements AppTheme {
     primary: PrimaryColorType(
       normal: Palette.primaryNormal,
       strong: Palette.primaryStrong,
-      heavy: Palette.primaryHeavy,
       tint: Palette.coralTint,
     ),
     label: LabelColorType(
@@ -32,63 +31,18 @@ class LightTheme implements AppTheme {
       strong: Palette.lineStrong,
       neutral: Palette.lineNeutral,
       alternative: Palette.lineAlternative,
-      white: Palette.lineWhite,
-      orange: Palette.lineOrange,
     ),
-    status: StatusColorType(
-      positive: Palette.statusPositive,
-      cautionary: Palette.statusCautionary,
-      destructive: Palette.statusDestructive,
-    ),
-    accent: AccentColorType(
-      yellow: Palette.accentYellow,
-      blue: Palette.accentBlue,
-      violet: Palette.accentViolet,
-      jade: Palette.accentJade,
-    ),
-    static: StaticColorType(
-      white: Palette.staticWhite,
-      black: Palette.staticBlack,
-    ),
-    fill: FillColorType(
-      white: Palette.fillWhite,
-      black: Palette.fillBlack,
-      grey: Palette.fillGrey,
-      lightGrey: Palette.fillLightGrey,
-      yellow: Palette.fillYellow,
-      lightBlue: Palette.fillLightBlue,
-      lightPink: Palette.fillLightPink,
-    ),
-    material: MaterialColorType(
-      scrim13: Palette.materialScrim13,
-      scrim40: Palette.materialScrim40,
-      toast: Palette.materialToast,
-    ),
-    undefined: Palette.undefined,
+    status: StatusColorType(destructive: Palette.statusDestructive),
+    static: StaticColorType(white: Palette.staticWhite),
+    fill: FillColorType(white: Palette.fillWhite, grey: Palette.fillGrey),
+    material: MaterialColorType(scrim40: Palette.materialScrim40),
   );
 
   @override
-  late AppTypo typo = AppTypo(
-    typo: const Pretendard(),
-    fontColor: color.label.strong,
-  );
+  late AppTypo typo = AppTypo(fontColor: color.label.strong);
 
   @override
   AppDeco deco = const AppDeco(
-    shadow: [
-      BoxShadow(
-        color: Color(0x122B2724),
-        blurRadius: 34,
-        offset: Offset(0, 12),
-      ),
-    ],
-    cardShadow: [
-      BoxShadow(
-        color: Color(0x122B2724),
-        blurRadius: 34,
-        offset: Offset(0, 12),
-      ),
-    ],
     coralShadow: [
       BoxShadow(
         color: Color(0x42F2603C),

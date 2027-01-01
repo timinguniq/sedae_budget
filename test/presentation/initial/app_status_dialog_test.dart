@@ -145,15 +145,15 @@ void main() {
       dark: true,
     );
 
-    final close = t.widget<ElevatedButton>(
-      find.ancestor(of: find.text('닫기'), matching: find.byType(ElevatedButton)),
+    final close = t.widget<FilledButton>(
+      find.ancestor(of: find.text('닫기'), matching: find.byType(FilledButton)),
     );
     expect(
       close.style!.backgroundColor!.resolve({}),
       Palette.darkSurfaceSunken,
     );
     expect(
-      t.widget<Text>(find.text('닫기')).style!.color,
+      close.style!.foregroundColor!.resolve({}),
       Palette.darkTextSecondary,
     );
   });

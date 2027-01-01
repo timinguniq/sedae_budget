@@ -41,6 +41,46 @@ class SurfaceCard extends StatelessWidget {
   }
 }
 
+/// 행을 구분선으로 이어 붙인 카드(설정·약관·카테고리 목록). 행의 여백은 행이 갖는다.
+class DividedCard extends StatelessWidget {
+  const DividedCard({
+    super.key,
+    required this.rows,
+    this.radius,
+    this.indent = 0,
+  });
+
+  final List<Widget> rows;
+
+  /// 모서리. 없으면 [SurfaceCard]의 기본값.
+  final double? radius;
+
+  /// 구분선의 좌우 여백.
+  final double indent;
+
+  @override
+  Widget build(BuildContext context) => SurfaceCard(
+    padding: EdgeInsets.zero,
+    radius: radius,
+    clip: true,
+    child: Column(
+      children: [
+        for (final (i, row) in rows.indexed) ...[
+          if (i > 0)
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: indent),
+              child: ColoredBox(
+                color: context.color.line.alternative,
+                child: const SizedBox(height: 1, width: double.infinity),
+              ),
+            ),
+          row,
+        ],
+      ],
+    ),
+  );
+}
+
 /// 잉크(`#2B2724`) 배경 카드 — 리포트 "이달의 발견", 인사이트 배너용. r22, 자식 클립.
 class InkCard extends StatelessWidget {
   const InkCard({

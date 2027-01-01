@@ -43,7 +43,8 @@ class _CategoryAnalysisPageState extends ConsumerState<CategoryAnalysisPage> {
                   return Center(
                     child: Text(
                       '지출이 없어요',
-                      style: context.typo.body2W400.copyWith(
+                      style: context.typo.w400(
+                        15,
                         color: context.color.label.alternative,
                       ),
                     ),
@@ -83,8 +84,8 @@ class _CategoryAnalysisPageState extends ConsumerState<CategoryAnalysisPage> {
                               children: [
                                 Text(
                                   '${ref.watch(viewedMonthNameProvider)} 총지출',
-                                  style: context.typo.caption2W600.copyWith(
-                                    fontSize: 11,
+                                  style: context.typo.w600(
+                                    11,
                                     color: context.color.label.assistive,
                                   ),
                                 ),
@@ -109,8 +110,8 @@ class _CategoryAnalysisPageState extends ConsumerState<CategoryAnalysisPage> {
                         children: [
                           Text(
                             '또래 평균과 비교',
-                            style: context.typo.caption1W600.copyWith(
-                              fontSize: 12.5,
+                            style: context.typo.w600(
+                              12.5,
                               color: context.color.label.normal,
                             ),
                           ),
@@ -133,8 +134,8 @@ class _CategoryAnalysisPageState extends ConsumerState<CategoryAnalysisPage> {
                       children: [
                         Text(
                           '카테고리 ${breakdown.length}개',
-                          style: context.typo.caption2W600.copyWith(
-                            fontSize: 11.5,
+                          style: context.typo.w600(
+                            11.5,
                             color: context.color.label.assistive,
                           ),
                         ),
@@ -145,8 +146,8 @@ class _CategoryAnalysisPageState extends ConsumerState<CategoryAnalysisPage> {
                               context.openCategoryManage(editing: true),
                           child: Text(
                             '편집',
-                            style: context.typo.caption2W600.copyWith(
-                              fontSize: 11.5,
+                            style: context.typo.w600(
+                              11.5,
                               color: context.color.primary.normal,
                             ),
                           ),
@@ -190,10 +191,7 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final arrow = context.typo.caption1W600.copyWith(
-      fontWeight: context.typo.bold,
-      color: context.color.label.disable,
-    );
+    final arrow = context.typo.w700(12, color: context.color.label.disable);
     return Padding(
       padding: const EdgeInsets.fromLTRB(22, 4, 22, 14),
       child: Row(
@@ -203,10 +201,7 @@ class _Header extends StatelessWidget {
             child: Center(
               child: Text(
                 '카테고리 분석',
-                style: context.typo.body1W600.copyWith(
-                  fontWeight: context.typo.extraBold,
-                  color: context.color.label.normal,
-                ),
+                style: context.typo.w800(16, color: context.color.label.normal),
               ),
             ),
           ),
@@ -224,10 +219,7 @@ class _Header extends StatelessWidget {
               ),
               Text(
                 month.dottedName,
-                style: context.typo.caption1W600.copyWith(
-                  fontWeight: context.typo.bold,
-                  color: context.color.label.normal,
-                ),
+                style: context.typo.w700(12, color: context.color.label.normal),
               ),
               GestureDetector(
                 key: const Key('month-next'),

@@ -47,9 +47,8 @@ class SavingsRateCard extends StatelessWidget {
                 ),
                 Text(
                   rate.percentText,
-                  style: context.typo.caption2W600.copyWith(
-                    fontSize: 11,
-                    fontWeight: context.typo.extraBold,
+                  style: context.typo.w800(
+                    11,
                     color: context.color.label.normal,
                   ),
                 ),
@@ -71,8 +70,8 @@ class SavingsRateCard extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     peer.peerLine,
-                    style: context.typo.caption1W500.copyWith(
-                      fontSize: 11.5,
+                    style: context.typo.w500(
+                      11.5,
                       color: context.color.label.assistive,
                     ),
                   ),

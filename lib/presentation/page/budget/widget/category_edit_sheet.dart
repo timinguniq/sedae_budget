@@ -70,9 +70,7 @@ class _CategoryEditSheetState extends ConsumerState<CategoryEditSheet>
         const SizedBox(height: 5),
         Text(
           '내가 만든 카테고리는 언제든 삭제할 수 있어요.',
-          style: context.typo.caption1W400.copyWith(
-            color: context.color.label.assistive,
-          ),
+          style: context.typo.w400(12, color: context.color.label.assistive),
         ),
         const SizedBox(height: 20),
         const _FieldLabel(text: '이름'),
@@ -83,9 +81,7 @@ class _CategoryEditSheetState extends ConsumerState<CategoryEditSheet>
           autofocus: !_isEdit,
           // TextField.maxLength는 앞뒤 공백까지 세므로 쓰지 않는다. 제한과 글자 수는 CategoryName으로 센다.
           inputFormatters: const [CategoryNameLengthLimit()],
-          style: context.typo.body2W600.copyWith(
-            color: context.color.label.normal,
-          ),
+          style: context.typo.w600(15, color: context.color.label.normal),
           decoration: InputDecoration(
             hintText: '예) 반려동물',
             counterText:
@@ -105,9 +101,7 @@ class _CategoryEditSheetState extends ConsumerState<CategoryEditSheet>
               ),
               child: Text(
                 '필수',
-                style: context.typo.caption2W600.copyWith(
-                  color: context.color.label.white,
-                ),
+                style: context.typo.w600(10, color: context.color.label.white),
               ),
             ),
           ],
@@ -115,9 +109,7 @@ class _CategoryEditSheetState extends ConsumerState<CategoryEditSheet>
         const SizedBox(height: 4),
         Text(
           '또래 비교 통계는 기본 카테고리 기준이라, 어디에 넣을지 골라주세요.',
-          style: context.typo.caption2W400.copyWith(
-            color: context.color.label.assistive,
-          ),
+          style: context.typo.w400(10, color: context.color.label.assistive),
         ),
         const SizedBox(height: 10),
         Wrap(
@@ -136,7 +128,8 @@ class _CategoryEditSheetState extends ConsumerState<CategoryEditSheet>
           const SizedBox(height: 12),
           Text(
             _error!,
-            style: context.typo.caption1W500.copyWith(
+            style: context.typo.w500(
+              12,
               color: context.color.status.destructive,
             ),
           ),
@@ -161,9 +154,7 @@ class _FieldLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     text,
-    style: context.typo.caption1W600.copyWith(
-      color: context.color.label.alternative,
-    ),
+    style: context.typo.w600(12, color: context.color.label.alternative),
   );
 }
 
@@ -196,7 +187,8 @@ class _BaseChip extends StatelessWidget {
         ),
         child: Text(
           category.label,
-          style: context.typo.caption1W500.copyWith(
+          style: context.typo.w500(
+            12,
             color: selected
                 ? context.color.label.white
                 : context.color.label.alternative,

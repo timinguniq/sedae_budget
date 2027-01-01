@@ -42,7 +42,8 @@ class ComparePage extends ConsumerWidget {
                     Text(
                       emptyMonthText,
                       textAlign: TextAlign.center,
-                      style: context.typo.body1W500.copyWith(
+                      style: context.typo.w500(
+                        16,
                         color: context.color.label.alternative,
                       ),
                     ),
@@ -98,10 +99,7 @@ class ComparePage extends ConsumerWidget {
                   peerText: WonText.short.of(total.peer),
                   footer: Text(
                     total.totalFooter(),
-                    style: context.typo.caption2W600.copyWith(
-                      fontSize: 11,
-                      color: total.tone(context),
-                    ),
+                    style: context.typo.w600(11, color: total.tone(context)),
                   ),
                 ),
                 const SizedBox(height: 13),
@@ -127,7 +125,8 @@ class ComparePage extends ConsumerWidget {
                   ),
                   Text(
                     '← 덜 씀 · 더 씀 →',
-                    style: context.typo.caption2W500.copyWith(
+                    style: context.typo.w500(
+                      10,
                       color: context.color.label.assistive,
                     ),
                   ),
@@ -173,11 +172,7 @@ class _AgeChip extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: context.typo.caption2W600.copyWith(
-          fontSize: 11,
-          fontWeight: context.typo.bold,
-          color: context.color.label.normal,
-        ),
+        style: context.typo.w700(11, color: context.color.label.normal),
       ),
     );
   }

@@ -156,18 +156,12 @@ class _AgeStep extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             '먼저 나이대를 알려주세요',
-            style: context.typo.headline2W600.copyWith(
-              fontWeight: context.typo.bold,
-              color: context.color.label.normal,
-            ),
+            style: context.typo.w700(17, color: context.color.label.normal),
           ),
           const SizedBox(height: 5),
           Text(
             '또래 비교를 위해 꼭 필요해요',
-            style: context.typo.caption1W500.copyWith(
-              fontSize: 13,
-              color: context.color.label.assistive,
-            ),
+            style: context.typo.w500(13, color: context.color.label.assistive),
           ),
           const SizedBox(height: 20),
           AgeGroupPicker(selected: selected, onSelect: onSelect),
@@ -205,10 +199,7 @@ class _IncomeStep extends StatelessWidget {
           const SizedBox(height: 9),
           Text(
             '저축률 계산과 또래 비교에만 사용해요.',
-            style: context.typo.caption1W500.copyWith(
-              fontSize: 13,
-              color: c.label.assistive,
-            ),
+            style: context.typo.w500(13, color: c.label.assistive),
           ),
           const SizedBox(height: 38),
           IncomePicker(income: income, onChanged: onChanged),
@@ -228,8 +219,8 @@ class _IncomeStep extends StatelessWidget {
               Expanded(
                 child: Text(
                   '소득 정보는 저축률 계산과 또래 비교에만 쓰이고, 비교는 익명 통계로만 이뤄져요.',
-                  style: context.typo.caption1W500.copyWith(
-                    fontSize: 11.5,
+                  style: context.typo.w500(
+                    11.5,
                     height: 1.5,
                     color: c.label.assistive,
                   ),

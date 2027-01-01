@@ -12,12 +12,7 @@ class MonthlyInsightCard extends StatelessWidget {
   final String? sub;
 
   static TextStyle bodyStyle(BuildContext context) =>
-      context.typo.body1W600.copyWith(
-        fontWeight: context.typo.bold,
-        height: 1.5,
-        letterSpacing: 0,
-        color: context.color.static.white,
-      );
+      context.typo.w700(16, height: 1.5, color: context.color.static.white);
 
   static TextStyle highlightStyle(BuildContext context) =>
       bodyStyle(context).copyWith(color: Palette.coralSoft);
@@ -47,9 +42,8 @@ class MonthlyInsightCard extends StatelessWidget {
               children: [
                 Text(
                   '이달의 발견',
-                  style: context.typo.caption2W600.copyWith(
-                    fontSize: 11,
-                    fontWeight: context.typo.bold,
+                  style: context.typo.w700(
+                    11,
                     letterSpacing: 0.3,
                     color: Palette.coralSoft,
                   ),
@@ -60,8 +54,8 @@ class MonthlyInsightCard extends StatelessWidget {
                   const SizedBox(height: 8),
                   Text(
                     sub!,
-                    style: context.typo.caption2W500.copyWith(
-                      fontSize: 11.5,
+                    style: context.typo.w500(
+                      11.5,
                       color: context.color.static.white.withValues(alpha: 0.6),
                     ),
                   ),

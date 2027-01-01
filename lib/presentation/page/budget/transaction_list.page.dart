@@ -64,7 +64,8 @@ class _TransactionListPageState extends ConsumerState<TransactionListPage> {
                     const SizedBox(height: 4),
                     Text(
                       '$name ${WonText.shortWithUnit.of(m.expense)} · ${m.expenseCount}건',
-                      style: context.typo.caption1W500.copyWith(
+                      style: context.typo.w500(
+                        12,
                         color: context.color.label.assistive,
                       ),
                     ),
@@ -101,7 +102,8 @@ class _TransactionListPageState extends ConsumerState<TransactionListPage> {
                     ? Center(
                         child: Text(
                           '내역이 없어요',
-                          style: context.typo.body2W400.copyWith(
+                          style: context.typo.w400(
+                            15,
                             color: context.color.label.alternative,
                           ),
                         ),
@@ -119,7 +121,8 @@ class _TransactionListPageState extends ConsumerState<TransactionListPage> {
                                   ),
                                   child: Text(
                                     dateGroupLabel(day, now: today),
-                                    style: context.typo.caption1W600.copyWith(
+                                    style: context.typo.w600(
+                                      12,
                                       color: context.color.label.assistive,
                                     ),
                                   ),
@@ -195,19 +198,12 @@ class _MonthChip extends ConsumerWidget {
           children: [
             Text(
               month.shortName,
-              style: context.typo.caption1W600.copyWith(
-                fontSize: 12.5,
-                fontWeight: context.typo.bold,
-                color: context.color.label.normal,
-              ),
+              style: context.typo.w700(12.5, color: context.color.label.normal),
             ),
             const SizedBox(width: 5),
             Text(
               '▼',
-              style: context.typo.caption2W600.copyWith(
-                fontSize: 9,
-                color: context.color.label.assistive,
-              ),
+              style: context.typo.w600(9, color: context.color.label.assistive),
             ),
           ],
         ),

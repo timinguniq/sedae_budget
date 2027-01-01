@@ -9,14 +9,12 @@ class CDialog<T> extends StatelessWidget {
     required this.description,
     required this.buttons,
     this.direction = Axis.vertical,
-    this.cancelable = true,
   });
 
   final String title;
   final String description;
   final List<CDialogButton<T>> buttons;
   final Axis direction;
-  final bool cancelable;
 
   @override
   Widget build(BuildContext context) {
@@ -33,13 +31,14 @@ class CDialog<T> extends StatelessWidget {
               children: [
                 const SizedBox(height: 30), // 상단 여백
                 /// 타이틀
-                Text(title, style: context.typo.title3W600),
+                Text(title, style: context.typo.w600(24)),
 
                 const SizedBox(height: 30), // 간격
                 /// 설명
                 Text(
                   description,
-                  style: context.typo.headline1W500.copyWith(
+                  style: context.typo.w500(
+                    18,
                     color: context.color.label.normal,
                   ),
                   textAlign: TextAlign.center,
@@ -105,15 +104,20 @@ class _Button<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CButton(
-      label: item.label,
-      labelStyle: context.typo.titleReadingW600.copyWith(
-        color: item.labelColor ?? context.color.static.white,
+    return SizedBox(
+      width: double.infinity,
+      child: FilledButton(
+        // 색을 따로 준 버튼(닫기·취소)은 코랄 그림자를 드리우지 않는다.
+        style: item.color == null
+            ? null
+            : FilledButton.styleFrom(
+                backgroundColor: item.color,
+                foregroundColor: item.labelColor,
+                elevation: 0,
+              ),
+        onPressed: () => context.pop<T>(item.result),
+        child: Text(item.label),
       ),
-      buttonColor: item.color,
-      size: CButtonSize.lg,
-      type: item.type ?? CButtonType.fill,
-      onTap: () => context.pop<T>(item.result),
     );
   }
 }
@@ -124,12 +128,10 @@ class CDialogButton<T> {
     this.labelColor,
     required this.result,
     this.color,
-    this.type,
   });
 
   final String label;
   final Color? labelColor;
   final T result;
   final Color? color;
-  final CButtonType? type;
 }

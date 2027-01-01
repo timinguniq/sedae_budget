@@ -15,8 +15,8 @@ class InsightBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final base = context.typo.caption1W600.copyWith(
-      fontSize: 11.5,
+    final base = context.typo.w600(
+      11.5,
       height: 1.45,
       color: context.color.static.white,
     );
@@ -36,7 +36,7 @@ class InsightBanner extends StatelessWidget {
                   TextSpan(
                     text: highlight,
                     style: base.copyWith(
-                      fontWeight: context.typo.bold,
+                      fontWeight: FontWeight.w700,
                       color: Palette.coralSoft,
                     ),
                   ),

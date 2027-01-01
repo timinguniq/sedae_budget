@@ -22,45 +22,40 @@ class SettingPage extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(22, 0, 22, 22),
               children: [
                 const ProfileCard(),
-                _sectionLabel(context, '화면', top: 22),
+                const SectionLabel('화면', top: 22),
                 ThemeModeSelector(
                   value: ref.watch(themeModeProvider),
                   onChanged: (m) =>
                       ref.read(themeModeProvider.notifier).select(m),
                 ),
-                _sectionLabel(context, '일반', top: 20),
-                SurfaceCard(
-                  padding: EdgeInsets.zero,
-                  clip: true,
-                  child: Column(
-                    children: [
-                      Consumer(
-                        builder: (context, ref, _) {
-                          final customs = ref
-                              .watch(customCategoriesProvider)
-                              .value;
-                          return SettingsTile(
-                            key: const Key('category-manage-tile'),
-                            label: '카테고리 관리',
-                            value:
-                                '기본 ${BudgetCategory.values.length}'
-                                '${customs == null ? '' : ' · 내 ${customs.length}'}',
-                            onTap: () => context.openCategoryManage(),
-                          );
-                        },
-                      ),
-                      _divider(context),
-                      SettingsTile(
-                        label: '앱 버전',
-                        value: version == null ? '...' : 'v$version',
-                      ),
-                      _divider(context),
-                      SettingsTile(
-                        label: '이용약관 · 개인정보',
-                        onTap: () => context.openLegal(LegalTab.terms),
-                      ),
-                    ],
-                  ),
+                const SectionLabel('일반', top: 20),
+                DividedCard(
+                  indent: 17,
+                  rows: [
+                    Consumer(
+                      builder: (context, ref, _) {
+                        final customs = ref
+                            .watch(customCategoriesProvider)
+                            .value;
+                        return SettingsTile(
+                          key: const Key('category-manage-tile'),
+                          label: '카테고리 관리',
+                          value:
+                              '기본 ${BudgetCategory.values.length}'
+                              '${customs == null ? '' : ' · 내 ${customs.length}'}',
+                          onTap: () => context.openCategoryManage(),
+                        );
+                      },
+                    ),
+                    SettingsTile(
+                      label: '앱 버전',
+                      value: version == null ? '...' : 'v$version',
+                    ),
+                    SettingsTile(
+                      label: '이용약관 · 개인정보',
+                      onTap: () => context.openLegal(LegalTab.terms),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 18),
                 const LogoutButton(),
@@ -73,29 +68,6 @@ class SettingPage extends ConsumerWidget {
       ),
     );
   }
-
-  /// 섹션 라벨 700·11 assistive, letterSpacing .5 (디자인 margin: top 4px 9px)
-  Widget _sectionLabel(
-    BuildContext context,
-    String text, {
-    required double top,
-  }) => Padding(
-    padding: EdgeInsets.fromLTRB(4, top, 4, 9),
-    child: Text(
-      text,
-      style: context.typo.caption2W600.copyWith(
-        fontSize: 11,
-        fontWeight: context.typo.bold,
-        letterSpacing: 0.5,
-        color: context.color.label.assistive,
-      ),
-    ),
-  );
-
-  Widget _divider(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 17),
-    child: Container(height: 1, color: context.color.line.alternative),
-  );
 }
 
 /// 맨 아래의 회원 탈퇴 링크(500·12.5 밑줄). [LogoutButton]처럼 로그인 상태일 때만 표시.
@@ -112,12 +84,12 @@ class _AccountDeleteLink extends ConsumerWidget {
         onPressed: () => context.openAccountDelete(),
         child: Text(
           '회원 탈퇴',
-          style: context.typo.caption1W500.copyWith(
-            fontSize: 12.5,
-            color: color,
-            decoration: TextDecoration.underline,
-            decorationColor: color,
-          ),
+          style: context.typo
+              .w500(12.5, color: color)
+              .copyWith(
+                decoration: TextDecoration.underline,
+                decorationColor: color,
+              ),
         ),
       ),
     );

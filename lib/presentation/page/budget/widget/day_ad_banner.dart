@@ -69,20 +69,16 @@ class _DayAdBannerState extends ConsumerState<DayAdBanner>
                 ),
                 child: Text(
                   '광고',
-                  style: context.typo.caption2W600.copyWith(
-                    fontSize: 8.5,
+                  style: context.typo.w700(
+                    8.5,
                     letterSpacing: 0.4,
-                    fontWeight: context.typo.bold,
                     color: context.color.label.alternative,
                   ),
                 ),
               ),
               Text(
                 'AdMob · ${ad.width}×${ad.height}',
-                style: context.typo.caption2W500.copyWith(
-                  fontSize: 9,
-                  color: context.color.label.disable,
-                ),
+                style: context.typo.w500(9, color: context.color.label.disable),
               ),
             ],
           ),

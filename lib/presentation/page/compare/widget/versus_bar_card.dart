@@ -58,13 +58,15 @@ class VersusBarCard extends StatelessWidget {
     final fill = me
         ? context.color.primary.normal
         : (dark ? context.color.label.disable : Palette.neutral400);
-    final labelStyle = context.typo.caption1W600.copyWith(
-      fontSize: 11.5,
-      fontWeight: me ? context.typo.bold : context.typo.semiBold,
-      color: me ? context.color.label.normal : context.color.label.alternative,
+    final typo = context.typo;
+    final color = me
+        ? context.color.label.normal
+        : context.color.label.alternative;
+    final labelStyle = (me ? typo.w700(11.5) : typo.w600(11.5)).copyWith(
+      color: color,
     );
-    final valueStyle = labelStyle.copyWith(
-      fontWeight: me ? context.typo.extraBold : context.typo.bold,
+    final valueStyle = (me ? typo.w800(11.5) : typo.w700(11.5)).copyWith(
+      color: color,
     );
     return Row(
       children: [

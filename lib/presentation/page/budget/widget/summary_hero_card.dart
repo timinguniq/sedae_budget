@@ -60,8 +60,8 @@ class SummaryHeroCard extends StatelessWidget {
               children: [
                 Text(
                   '$label 총지출',
-                  style: context.typo.caption1W600.copyWith(
-                    fontSize: 12.5,
+                  style: context.typo.w600(
+                    12.5,
                     color: white.withValues(alpha: 0.92),
                   ),
                 ),
@@ -84,7 +84,8 @@ class SummaryHeroCard extends StatelessWidget {
                       alignment: Alignment.centerLeft,
                       child: Text(
                         '소득 ${WonText.full.of(income)} · 잔액 ${WonText.full.of(balance)}',
-                        style: context.typo.caption1W500.copyWith(
+                        style: context.typo.w500(
+                          12,
                           color: white.withValues(alpha: 0.85),
                         ),
                       ),
@@ -120,24 +121,10 @@ class _PeerPill extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (arrow != null) ...[
-            Text(
-              arrow,
-              style: context.typo.caption2W600.copyWith(
-                fontSize: 9,
-                fontWeight: context.typo.extraBold,
-                color: white,
-              ),
-            ),
+            Text(arrow, style: context.typo.w800(9, color: white)),
             const SizedBox(width: 4),
           ],
-          Text(
-            label,
-            style: context.typo.caption1W600.copyWith(
-              fontSize: 11.5,
-              fontWeight: context.typo.bold,
-              color: white,
-            ),
-          ),
+          Text(label, style: context.typo.w700(11.5, color: white)),
         ],
       ),
     );

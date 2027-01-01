@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
 
 abstract class Palette {
-  static const Color undefined = Color(0xFFFF00FF); // 0xFFECEFF2
-  static const Color onUndefined = Color(0xFF00FFFF); // 0xFFECEFF2
-
   /// primary (coral) ----------\\
   static const Color primaryNormal = Color(0xFFF2603C);
   static const Color primaryStrong = Color(0xFFD94E2C);
@@ -35,37 +32,20 @@ abstract class Palette {
   static const Color lineNeutral = Color(0xFFDCD5CC); // neutral-300
   static const Color neutral400 = Color(0xFFC9C1B8);
   static const Color lineAlternative = Color(0xFFF1ECE4);
-  static const Color lineWhite = Color(0xFFFFFFFF);
-  static const Color lineOrange = Color(0xFFF2603C);
 
   /// status -------------------------\\
-  static const Color statusPositive = Color(0xFF00BF40);
-  static const Color statusCautionary = Color(0xFFD94E2C);
   static const Color statusDestructive = Color(0xFFFF4242);
-
-  /// accent -------------------------\\
-  static const Color accentYellow = Color(0xFFFFE400);
-  static const Color accentBlue = Color(0xFF3374E8);
-  static const Color accentViolet = Color(0xFF9343F4);
-  static const Color accentJade = Color(0xFF2DC9C9);
 
   /// static -------------------------\\
   static const Color staticWhite = Color(0xFFFFFFFF);
-  static const Color staticBlack = Color(0xFF000000);
 
   /// fill -------------------------\\
   static const Color fillWhite = Color(0xFFFFFFFF);
-  static const Color fillBlack = Color(0xFF000000);
   static const Color fillGrey = Color(0xFFE6E1D8);
-  static const Color fillLightGrey = Color(0xFFF1ECE4);
-  static const Color fillYellow = Color(0xFFFFF06F);
-  static const Color fillLightBlue = Color(0xFFC1E1FF);
-  static const Color fillLightPink = Color(0xFFFFD7FB);
 
   /// material -------------------------\\
   static const Color materialScrim13 = Color(0x21000000);
   static const Color materialScrim40 = Color(0x66000000);
-  static const Color materialToast = Color(0xF95D5E62);
 
   /// neutral ramp (차트/도넛/바) — 디자인 램프 300·400·500·600·700·200 순 ----------\\
   static const List<Color> neutralRamp = [

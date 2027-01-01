@@ -36,8 +36,8 @@ class ThemeModeSelector extends StatelessWidget {
               ),
               Text(
                 _labels[value]!,
-                style: context.typo.caption1W600.copyWith(
-                  fontSize: 11.5,
+                style: context.typo.w600(
+                  11.5,
                   color: context.color.label.assistive,
                 ),
               ),
@@ -83,15 +83,12 @@ class ThemeModeSelector extends StatelessWidget {
             const SizedBox(height: 7),
             Text(
               _labels[mode]!,
-              style: context.typo.caption2W600.copyWith(
-                fontSize: 11,
-                fontWeight: selected
-                    ? context.typo.bold
-                    : context.typo.semiBold,
-                color: selected
-                    ? context.color.label.normal
-                    : context.color.label.alternative,
-              ),
+              style: (selected ? context.typo.w700(11) : context.typo.w600(11))
+                  .copyWith(
+                    color: selected
+                        ? context.color.label.normal
+                        : context.color.label.alternative,
+                  ),
             ),
           ],
         ),

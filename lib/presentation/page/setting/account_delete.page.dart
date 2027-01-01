@@ -41,23 +41,16 @@ class _AccountDeletePageState extends ConsumerState<AccountDeletePage> {
                   const SizedBox(height: 9),
                   Text(
                     '바로 처리되고, 다시 가입해도 되돌릴 수 없어요.',
-                    style: context.typo.caption1W500.copyWith(
-                      fontSize: 13,
+                    style: context.typo.w500(
+                      13,
                       height: 1.5,
                       color: context.color.label.neutral,
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(4, 24, 4, 9),
-                    child: Text(
-                      '삭제되는 정보',
-                      style: context.typo.caption2W600.copyWith(
-                        fontSize: 11,
-                        fontWeight: context.typo.bold,
-                        letterSpacing: 0.5,
-                        color: context.color.label.neutral,
-                      ),
-                    ),
+                  SectionLabel(
+                    '삭제되는 정보',
+                    top: 24,
+                    color: context.color.label.neutral,
                   ),
                   const _DeletedCard(),
                   const SizedBox(height: 10),
@@ -105,32 +98,27 @@ class _DeletedCard extends ConsumerWidget {
     final user = ref.watch(authProvider).value?.user;
     final records = ref.watch(accountRecordCountProvider).value;
     final customs = ref.watch(customCategoriesProvider).value;
-    return SurfaceCard(
-      padding: const EdgeInsets.symmetric(horizontal: 17),
-      child: Column(
-        children: [
-          // 탈퇴한 직후 완료 화면으로 바뀌는 동안에는 사용자가 없다.
-          if (user != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              child: _MascotRow(
-                mascot: const MascotDongle(size: 38),
-                title: '${user.nickname} 님 계정',
-                subtitle: '닉네임 · 이메일 · 로그인 연결',
-                trailing: ProviderBadge(provider: user.provider),
-              ),
+    return DividedCard(
+      indent: 17,
+      rows: [
+        // 탈퇴한 직후 완료 화면으로 바뀌는 동안에는 사용자가 없다.
+        if (user != null)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 14),
+            child: _MascotRow(
+              mascot: const MascotDongle(size: 38),
+              title: '${user.nickname} 님 계정',
+              subtitle: '닉네임 · 이메일 · 로그인 연결',
+              trailing: ProviderBadge(provider: user.provider),
             ),
-          _InfoRow(
-            label: '지출·수입 기록',
-            value: records == null ? '' : '$records건',
           ),
-          _InfoRow(
-            label: '내 카테고리',
-            value: customs == null ? '' : '${customs.length}개',
-          ),
-          const _InfoRow(label: '프로필', value: '나이대 · 월 소득'),
-        ],
-      ),
+        _InfoRow(label: '지출·수입 기록', value: records == null ? '' : '$records건'),
+        _InfoRow(
+          label: '내 카테고리',
+          value: customs == null ? '' : '${customs.length}개',
+        ),
+        const _InfoRow(label: '프로필', value: '나이대 · 월 소득'),
+      ],
     );
   }
 }
@@ -180,16 +168,13 @@ class _MascotRow extends StatelessWidget {
           children: [
             Text(
               title,
-              style: context.typo.label2W600.copyWith(
-                fontWeight: context.typo.bold,
-                color: context.color.label.normal,
-              ),
+              style: context.typo.w700(14, color: context.color.label.normal),
             ),
             const SizedBox(height: 3),
             Text(
               subtitle,
-              style: context.typo.caption1W500.copyWith(
-                fontSize: 11.5,
+              style: context.typo.w500(
+                11.5,
                 color: context.color.label.neutral,
               ),
             ),
@@ -201,7 +186,7 @@ class _MascotRow extends StatelessWidget {
   );
 }
 
-/// 위에 구분선이 있는 라벨 600·13.5 + 값 600·12.5.
+/// 라벨 600·13.5 + 값 600·12.5.
 class _InfoRow extends StatelessWidget {
   const _InfoRow({required this.label, required this.value});
 
@@ -209,27 +194,18 @@ class _InfoRow extends StatelessWidget {
   final String value;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(vertical: 14),
-    decoration: BoxDecoration(
-      border: Border(top: BorderSide(color: context.color.line.alternative)),
-    ),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 14),
     child: Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(
           label,
-          style: context.typo.label2W600.copyWith(
-            fontSize: 13.5,
-            color: context.color.label.normal,
-          ),
+          style: context.typo.w600(13.5, color: context.color.label.normal),
         ),
         Text(
           value,
-          style: context.typo.caption1W600.copyWith(
-            fontSize: 12.5,
-            color: context.color.label.neutral,
-          ),
+          style: context.typo.w600(12.5, color: context.color.label.neutral),
         ),
       ],
     ),
@@ -283,8 +259,8 @@ class _AgreeCheck extends StatelessWidget {
               Expanded(
                 child: Text(
                   '안내를 모두 확인했고, 탈퇴에 동의해요.',
-                  style: context.typo.caption1W600.copyWith(
-                    fontSize: 13,
+                  style: context.typo.w600(
+                    13,
                     color: context.color.label.normal,
                   ),
                 ),

@@ -60,7 +60,7 @@ class _CategoryManagePageState extends ConsumerState<CategoryManagePage>
           ScreenHeader(
             title: _editing ? '카테고리 편집' : '카테고리 관리',
             icon: _editing ? Icons.close : Icons.chevron_left,
-            titleStyle: context.typo.heading2W700,
+            titleStyle: context.typo.w700(20),
             centerTitle: _editing,
             trailing: _editing
                 ? GestureDetector(
@@ -68,7 +68,8 @@ class _CategoryManagePageState extends ConsumerState<CategoryManagePage>
                     onTap: () => setState(() => _editing = false),
                     child: Text(
                       '완료',
-                      style: context.typo.label2W600.copyWith(
+                      style: context.typo.w600(
+                        14,
                         color: context.color.primary.normal,
                       ),
                     ),
@@ -99,8 +100,10 @@ class _CategoryManagePageState extends ConsumerState<CategoryManagePage>
                             ),
                       trailingLeading: true,
                     ),
-                    _CardList(
-                      children: [
+                    DividedCard(
+                      radius: CSize.md.radius,
+                      indent: 15,
+                      rows: [
                         for (final c in BudgetCategory.values)
                           _BaseRow(category: c, count: month?.baseOnlyCount(c)),
                       ],
@@ -115,15 +118,18 @@ class _CategoryManagePageState extends ConsumerState<CategoryManagePage>
                               onTap: () => setState(() => _editing = true),
                               child: Text(
                                 '편집',
-                                style: context.typo.caption1W600.copyWith(
+                                style: context.typo.w600(
+                                  12,
                                   color: context.color.primary.normal,
                                 ),
                               ),
                             ),
                     ),
                     if (customs.isNotEmpty)
-                      _CardList(
-                        children: [
+                      DividedCard(
+                        radius: CSize.md.radius,
+                        indent: 15,
+                        rows: [
                           for (final c in customs)
                             _CustomRow(
                               category: c,
@@ -171,7 +177,8 @@ class _GuideCard extends StatelessWidget {
             child: Text(
               '기본 카테고리는 또래 비교 통계의 기준이라 수정하거나 지울 수 없어요.\n'
               '내 카테고리는 자유롭게 추가·삭제할 수 있어요.',
-              style: context.typo.caption1W400.copyWith(
+              style: context.typo.w400(
+                12,
                 color: context.color.label.white,
                 height: 1.5,
               ),
@@ -199,9 +206,7 @@ class _SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final label = Text(
       title,
-      style: context.typo.caption1W600.copyWith(
-        color: context.color.label.assistive,
-      ),
+      style: context.typo.w600(12, color: context.color.label.assistive),
     );
     return Padding(
       padding: const EdgeInsets.fromLTRB(2, 0, 2, 9),
@@ -230,44 +235,9 @@ class _Badge extends StatelessWidget {
     ),
     child: Text(
       text,
-      style: context.typo.caption2W400.copyWith(
-        color: context.color.label.alternative,
-      ),
+      style: context.typo.w400(10, color: context.color.label.alternative),
     ),
   );
-}
-
-/// 흰 카드 안에 행을 구분선으로 이어 붙인다.
-class _CardList extends StatelessWidget {
-  const _CardList({required this.children});
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: context.color.background.surface,
-        border: Border.all(color: context.color.line.normal),
-        borderRadius: BorderRadius.circular(CSize.md.radius),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        children: [
-          for (var i = 0; i < children.length; i++) ...[
-            if (i > 0)
-              Divider(
-                height: 1,
-                thickness: 1,
-                indent: 15,
-                endIndent: 15,
-                color: context.color.line.alternative,
-              ),
-            children[i],
-          ],
-        ],
-      ),
-    );
-  }
 }
 
 class _Swatch extends StatelessWidget {
@@ -295,22 +265,18 @@ class _BaseRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
       child: Row(
         children: [
-          _Swatch(color: category.style.color),
+          _Swatch(color: category.color),
           const SizedBox(width: 11),
           Expanded(
             child: Text(
               category.label,
-              style: context.typo.caption1W600.copyWith(
-                color: context.color.label.normal,
-              ),
+              style: context.typo.w600(12, color: context.color.label.normal),
             ),
           ),
           if (count != null)
             Text(
               '$count건',
-              style: context.typo.caption2W400.copyWith(
-                color: context.color.label.disable,
-              ),
+              style: context.typo.w400(10, color: context.color.label.disable),
             ),
         ],
       ),
@@ -345,14 +311,16 @@ class _CustomRow extends StatelessWidget {
               children: [
                 Text(
                   category.name,
-                  style: context.typo.caption1W600.copyWith(
+                  style: context.typo.w600(
+                    12,
                     color: context.color.label.normal,
                   ),
                 ),
                 const SizedBox(height: 1),
                 Text(
                   '${category.base.label}에 포함${editing ? ' · 비교 반영' : ''}',
-                  style: context.typo.caption2W400.copyWith(
+                  style: context.typo.w400(
+                    10,
                     color: context.color.label.assistive,
                   ),
                 ),
@@ -423,7 +391,8 @@ class _AddButton extends StatelessWidget {
             const SizedBox(width: 7),
             Text(
               label,
-              style: context.typo.caption1W600.copyWith(
+              style: context.typo.w600(
+                12,
                 color: context.color.label.alternative,
               ),
             ),

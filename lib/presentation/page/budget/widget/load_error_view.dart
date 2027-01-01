@@ -28,7 +28,8 @@ class LoadErrorView extends ConsumerWidget {
           Text(
             _message,
             textAlign: TextAlign.center,
-            style: context.typo.body2W400.copyWith(
+            style: context.typo.w400(
+              15,
               color: context.color.label.alternative,
             ),
           ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -7,6 +8,7 @@ import 'package:sedae_budget/presentation/page/budget/ledger.view_model.dart';
 import 'package:sedae_budget/presentation/page/budget/transaction_edit.page.dart';
 import 'package:sedae_budget/presentation/page/budget/transaction_list.page.dart';
 import 'package:sedae_budget/presentation/page/budget/widget/category_edit_sheet.dart';
+import 'package:sedae_budget/theme/theme.dart';
 
 import '../../helper/fakes.dart';
 
@@ -476,6 +478,48 @@ void main() {
       find.byType(DatePickerDialog),
     );
     expect(picker.firstDate, DateTime(2019, 12, 27));
+  });
+
+  // 날짜 창의 직접 입력은 전역 inputDecorationTheme을 쓴다. 비우면 Material 기본 글꼴과 테두리가 된다.
+  testWidgets('날짜를 직접 잘못 입력하면 오류를 앱 글자와 테두리로 그린다', (tester) async {
+    await tester.pumpPage(
+      const TransactionEditPage(),
+      container: fakeContainer(server: StubServer()),
+    );
+    await tester.settle();
+    await tester.tap(find.byIcon(Icons.calendar_today_outlined));
+    await tester.settle();
+    await tester.tap(find.byIcon(Icons.edit_outlined));
+    await tester.settle();
+    final input = find.descendant(
+      of: find.byType(DatePickerDialog),
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(input, '날짜 아님');
+    await tester.tap(find.text('확인'));
+    await tester.settle();
+
+    final color = LightTheme().color.primary.strong;
+    final decoration = tester
+        .widget<InputDecorator>(
+          find.descendant(of: input, matching: find.byType(InputDecorator)),
+        )
+        .decoration;
+    expect(decoration.errorText, isNotNull);
+    // 입력칸을 채우면 이름표가 테두리 위로 떠오르지 않는다.
+    expect(decoration.floatingLabelBehavior, FloatingLabelBehavior.never);
+    final error = tester.renderObject<RenderParagraph>(
+      find.text(decoration.errorText!),
+    );
+    expect(error.text.style!.fontFamily, 'Pretendard');
+    expect(error.text.style!.color, color);
+    expect(
+      decoration.focusedErrorBorder,
+      OutlineInputBorder(
+        borderSide: BorderSide(width: 3, color: color),
+        borderRadius: BorderRadius.circular(10),
+      ),
+    );
   });
 
   testWidgets('메모 필드는 전역 inputDecorationTheme의 outline 테두리를 받지 않는다', (
