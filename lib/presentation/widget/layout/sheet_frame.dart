@@ -35,6 +35,7 @@ class SheetFrame extends StatelessWidget {
     return PopScope(
       canPop: !locked,
       child: GestureDetector(
+        behavior: HitTestBehavior.opaque, // 여백에서 시작한 끌기도 막는다
         onVerticalDragUpdate: locked ? (_) {} : null,
         child: Padding(
           padding:

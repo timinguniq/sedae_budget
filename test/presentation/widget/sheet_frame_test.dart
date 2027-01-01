@@ -45,4 +45,46 @@ void main() {
     await t.tap(find.text('저장'));
     expect(saved, isTrue);
   });
+
+  // 글자 위만 막으면, 여백에서 시작한 끌기가 시트를 닫는다.
+  for (final (locked, name) in [(true, '잠그면 안 닫힌다'), (false, '닫힌다')]) {
+    testWidgets('시트 어디를 잡고 끌어내려도 $name', (t) async {
+      await t.pumpPart(
+        Builder(
+          builder: (context) => GestureDetector(
+            onTap: () => SheetFrame.show<void>(
+              context,
+              SheetFrame(
+                title: '제목',
+                locked: locked,
+                children: const [SizedBox(height: 200)],
+              ),
+            ),
+            child: const Text('열기'),
+          ),
+        ),
+      );
+      for (final grab in <Offset Function(Rect)>[
+        (sheet) => sheet.topCenter + const Offset(0, 5),
+        (sheet) => sheet.centerLeft + const Offset(8, 0),
+        (sheet) => sheet.centerRight - const Offset(8, 0),
+        (sheet) => sheet.bottomCenter - const Offset(0, 8),
+        (sheet) => sheet.center,
+        (_) => t.getCenter(find.text('제목')),
+      ]) {
+        if (find.byType(SheetFrame).evaluate().isEmpty) {
+          await t.tap(find.text('열기'));
+          await t.pumpAndSettle();
+        }
+        final start = grab(t.getRect(find.byType(SheetFrame)));
+        await t.flingFrom(start, const Offset(0, 300), 2000);
+        await t.pumpAndSettle();
+        expect(
+          find.byType(SheetFrame),
+          locked ? findsOneWidget : findsNothing,
+          reason: '$start',
+        );
+      }
+    });
+  }
 }
