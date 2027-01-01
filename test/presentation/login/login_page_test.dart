@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sedae_budget/entity/entity.dart';
 import 'package:sedae_budget/presentation/page/login/login.page.dart';
 import 'package:sedae_budget/presentation/page/login/login.view_model.dart';
-import 'package:sedae_budget/presentation/page/login/widget/apple_login_button.dart';
 import 'package:sedae_budget/theme/theme.dart';
 
 import '../../helper/fake_platform_views.dart';
@@ -128,7 +127,7 @@ void main() {
     expect(find.text('네이버로 시작하기'), findsOneWidget);
     expect(find.text('Google로 시작하기'), findsOneWidget);
     // Apple 로그인은 iOS에만 있다.
-    expect(find.byType(AppleLoginButton), findsNothing);
+    expect(find.text('Apple로 계속하기'), findsNothing);
 
     await t.tap(find.text('카카오로 시작하기'));
     await t.settle();
@@ -153,20 +152,18 @@ void main() {
     );
     await t.pump();
 
-    final apple = t.getRect(find.byType(AppleLoginButton));
-    final google = t.getRect(
-      find.ancestor(
-        of: find.text('Google로 시작하기'),
-        matching: find.byType(InkWell),
-      ),
+    Rect button(String title) => t.getRect(
+      find.ancestor(of: find.text(title), matching: find.byType(InkWell)),
     );
+    final apple = button('Apple로 계속하기');
+    final google = button('Google로 시작하기');
     // 자리가 넉넉하면 브랜드 영역은 디자인 크기 그대로다.
     expect(t.getRect(find.byType(MascotDongle)).width, moreOrLessEquals(88));
     // 다른 버튼보다 작으면 안 된다(Apple 규정).
     expect(apple.size, google.size);
     expect(apple.top, greaterThan(google.bottom));
 
-    await t.tap(find.byType(AppleLoginButton));
+    await t.tap(find.text('Apple로 계속하기'));
     await t.settle();
     expect(container.read(authProvider).value?.provider, AuthProvider.apple);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
