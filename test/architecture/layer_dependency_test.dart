@@ -31,7 +31,7 @@ List<String> violations(
   return out;
 }
 
-/// [dir] 아래 .dart 파일(생성 파일 제외)의 코드(주석 줄 제외)에서 [pattern]과 맞는 곳을 `경로 → 글자`로 모은다.
+/// [dir] 아래 .dart 파일(생성 파일 제외)의 코드(`//` 주석 제외)에서 [pattern]과 맞는 곳을 `경로 → 글자`로 모은다.
 /// [skip]이 true를 돌려주는 파일은 검사에서 제외한다.
 List<String> codeMatches(
   String dir,
@@ -49,7 +49,8 @@ List<String> codeMatches(
     if (skip?.call(p) ?? false) continue;
     final code = f
         .readAsLinesSync()
-        .where((l) => !l.trimLeft().startsWith('//'))
+        // 줄 끝 주석도 뺀다. 주소(`https://…`)의 `//`는 앞이 빈칸이 아니라 남는다.
+        .map((l) => l.replaceFirst(RegExp(r'(^|\s)//.*'), ''))
         .join('\n');
     for (final m in pattern.allMatches(code)) {
       out.add('$p → ${m[0]}');
@@ -141,7 +142,7 @@ void main() {
     expect(
       codeMatches(
         'lib/$remote',
-        RegExp(r'=>|\b(async|await|return)\b'),
+        RegExp(r'=>|\)\s*(async\s*)?\{'),
         skip: notSpec,
       ),
       isEmpty,
@@ -167,6 +168,19 @@ void main() {
 
   // 어느 경로에 무엇을 넘기는지는 route/만 안다. 밖에서 직접 열면 넘길 값을 빠뜨려도 컴파일된다.
   test('화면은 route/의 OpenScreen으로만 연다(go_router를 직접 부르지 않는다)', () {
+    // import하지 않으면 `context.push`도 `GoRouter.of(context)`도 컴파일되지 않는다.
+    expect(
+      violations(
+        'presentation',
+        ['go_router/'],
+        skip: (p) =>
+            p.startsWith('lib/presentation/route/') ||
+            p == 'lib/presentation/app_shell.dart' || // MaterialApp.router
+            p == 'lib/presentation/page/main/main_shell.dart' || // 탭
+            p == 'lib/presentation/widget/dialog/custom_dialog.dart', // 결과
+      ),
+      isEmpty,
+    );
     const open = r'(go|push|pushReplacement|replace)(Named)?';
     expect(
       codeMatches(
@@ -236,14 +250,23 @@ void main() {
   });
 
   // 쓰기가 서버에 반영됐을 수 있는지는 guardApi가 정한 ErrorResult.mayHaveApplied로만 본다.
-  test('끊김·시간 초과·서버 오류를 실패 이유로 가르는 곳은 실패 문구뿐이다', () {
-    const reason =
-        r'(FailureReason\s*)?\.\s*(timeout|offline|server|unknown)\b';
+  test('끊김·시간 초과·서버 오류의 실패 이유는 정하는 곳과 문구만 안다', () {
+    const reason = r'(timeout|offline|server|unknown)\b';
     expect(
       codeMatches(
         'lib',
-        RegExp('[=!]=\\s*$reason|$reason\\s*(=>|\\|\\|)'),
-        skip: (p) => p == 'lib/presentation/widget/common/failure_message.dart',
+        RegExp(
+          r'\bFailureReason\s*\.\s*'
+          '$reason'
+          r'|\breason\s*[=!]=\s*\.\s*'
+          '$reason',
+        ),
+        skip: (p) =>
+            // 이유를 정한다.
+            p == 'lib/data/repository_impl/api_call.dart' ||
+            p == 'lib/core/http_client/session.dart' ||
+            // 이유를 말한다.
+            p == 'lib/presentation/widget/common/failure_message.dart',
       ),
       isEmpty,
     );
@@ -280,7 +303,7 @@ void main() {
     expect(
       codeMatches(
         'lib/presentation',
-        RegExp(r'\b(watch|listen)\(\s*authProvider\b'),
+        RegExp(r'\b(watch|listen)\(\s*authProvider\b(?!\s*\.\s*notifier)'),
         skip: (p) =>
             !p.endsWith('.view_model.dart') ||
             p == '$login/session_data.view_model.dart',

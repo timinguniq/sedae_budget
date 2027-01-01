@@ -51,22 +51,23 @@
 | `presentation` | `data` 전부(`repository_impl`·`dto`·`data_source`). DI(`core/dependency_injection`, `core/core.dart`)는 `service/*_provider.dart`에서만 접근 |
 | 모든 레이어 | `core/dependency_injection` — 단 composition root 자신과 `presentation/service/*_provider.dart`는 허용(`main.dart`는 레이어 밖) |
 | `presentation/page` | `shared_preferences` 직접 사용 |
+| `presentation` — `route/` 밖 | `package:go_router/` — 단 앱 껍데기(`app_shell.dart`)·탭(`main_shell.dart`)·안내 창(`custom_dialog.dart`)은 허용. 화면은 `OpenScreen`·`popOrHome`으로 열고 닫는다 |
 | `theme` | `presentation`, `domain`, `data` |
 | `domain`·`entity`·`presentation`·`theme` | `package:dio/` (HTTP는 `core`·`data`에만) |
 | 모든 레이어 | `package:google_mobile_ads/` — 단 AdMob 구현 `lib/core/ads/admob_ad_service.dart`는 허용(`AdService` 경계와 화면은 `LoadedBanner`만 본다) |
 
 ### 코드로 검사하는 규칙
 
-import가 아니라 코드의 글자를 찾는다(주석 줄은 뺀다). 부르지 않고 넘기기만 하는 것(`onTap: context.push`)도 잡는다.
+import가 아니라 코드의 글자를 찾는다(`//` 주석은 뺀다).
 
 | 곳 | 금지 | 대신 |
 |---|---|---|
-| `data/data_source/remote/*_api.dart` | 본문(`=>`·`async`·`return`), `entity`·`domain`·`core` import | 호출·실패 번역·엔티티 변환은 `repository_impl` |
-| `presentation` — `route/` 밖 | `RoutePath`, go_router의 `push`·`go`·`replace` | `OpenScreen` |
+| `data/data_source/remote/*_api.dart` | 메서드 본문, `entity`·`domain`·`core` import | 호출·실패 번역·엔티티 변환은 `repository_impl` |
+| `presentation` — `route/` 밖 | `RoutePath`, `push`·`go`·`replace`(부르지 않고 넘기기만 하는 `onTap: context.push`도) | `OpenScreen` |
 | `presentation` — `route/`·안내 창(`CDialog`) 밖 | `context.pop`, 화면(`*.page.dart`)의 `Navigator` | `popOrHome`(`ScreenHeader`·`ScreenCloseButton`) |
 | `presentation` | `NumberFormat`, 글자 속의 `₩` | `WonText` |
 | `presentation` | `PeerStats`의 비교 메서드(`compareTotal`·`compareCategory`·`rankOf`·`largestCategoryGap`), `avgByCategory`, `PeerComparison.of` | `MonthOverview` |
-| 모든 레이어 — 실패 문구(`failure_message.dart`) 밖 | 끊김·시간 초과·서버 오류를 실패 이유(`FailureReason`)로 가르기 | `ErrorResult.mayHaveApplied` |
+| 모든 레이어 — 이유를 정하는 곳(`api_call.dart`·`session.dart`)과 실패 문구(`failure_message.dart`) 밖 | `FailureReason`의 `timeout`·`offline`·`server`·`unknown` | 쓰기가 반영됐을 수 있는지는 `ErrorResult.mayHaveApplied` |
 | `presentation` — viewmodel 밖 | `failureMessage`·`showSnackBar`·`failureOrNull`·`unwrap` | `UserActionRunner.runAction`(불러오기 실패는 `LoadErrorView`) |
 | `presentation` — `session_data.view_model.dart` 밖 | `authProvider.future`, viewmodel에서 `authProvider`를 `watch`·`listen` | `readSessionData`·`readMonthScreenData` |
 
@@ -95,6 +96,7 @@ import 'package:flutter/material.dart';
 - `data`의 JSON·API 세부가 `domain` 인터페이스 시그니처로 새지 않는가
 - 화면·집계가 거래의 카테고리를 `CategoryCatalog` 밖에서 판정하지 않는가(거래에 적어 둔 `tx.base`를 직접 쓰지 않는다 — 사용자 카테고리의 현재 상위 분류를 놓친다)
 - 화면이 또래 평균과 내 금액을 스스로 견주지 않는가(`mine > peer`)
-- 화면이 사용자 동작의 진행 중 플래그를 따로 두지 않는가(`UserActionRunner`의 `busy`를 쓴다)
+- 화면이 사용자 동작의 `Result`를 스스로 가르거나(`is Success`, `switch`) 진행 중 플래그를 따로 두지 않는가(`UserActionRunner`의 `runAction`·`busy`를 쓴다)
+- 쓰기가 서버에 반영됐을 수 있는지를 `mayHaveApplied`가 아닌 다른 값(상태 코드, 문구 등)으로 짐작하지 않는가
 - push로 연 화면이 닫기 버튼을 따로 만들지 않는가(`ScreenHeader`·`ScreenCloseButton`)
 - 세션에 묶인 provider를 손으로 나열해 invalidate하지 않는가
