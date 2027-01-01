@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sedae_budget/presentation/page/legal/legal.page.dart';
 import 'package:sedae_budget/presentation/page/legal/legal_content.dart';
-import 'package:sedae_budget/theme/theme.dart';
 
 import '../../helper/fakes.dart';
 
@@ -16,20 +15,14 @@ const _firstParagraph =
 Future<void> _pumpPage(
   WidgetTester t,
   LegalTab tab, {
-  AppTheme? theme,
-  Size size = const Size(390, 844),
+  bool dark = false,
+  Size size = phoneSize,
 }) async {
-  t.view.physicalSize = size;
-  t.view.devicePixelRatio = 1.0;
-  addTearDown(t.view.reset);
-  await t.pumpWidget(
-    fakeScope(
-      fakeContainer(),
-      MaterialApp(
-        theme: materialTheme(theme ?? LightTheme()),
-        home: LegalPage(initialTab: tab),
-      ),
-    ),
+  await t.pumpPage(
+    LegalPage(initialTab: tab),
+    container: fakeContainer(),
+    size: size,
+    dark: dark,
   );
   await t.settle(); // 본문 JSON asset 로드
 }
@@ -158,7 +151,7 @@ void main() {
   });
 
   testWidgets('다크: 핸드오프 색 표대로 그린다', (t) async {
-    await _pumpPage(t, LegalTab.terms, theme: DarkTheme());
+    await _pumpPage(t, LegalTab.terms, dark: true);
 
     expect(
       _boxColor(t, find.byKey(const Key('legal-tabs'))),

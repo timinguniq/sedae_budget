@@ -61,10 +61,6 @@ Future<void> _pumpCompare(
   void Function(ServerFaults faults)? faults,
   double height = 1600,
 }) async {
-  tester.view.physicalSize = Size(390, height);
-  tester.view.devicePixelRatio = 1.0;
-  addTearDown(tester.view.resetPhysicalSize);
-  addTearDown(tester.view.resetDevicePixelRatio);
   final month = lastMonth ? DateTime(_now.year, _now.month - 1) : _thisMonth;
   final server = await tester.seedServer(
     profile: noIncomeProfile,
@@ -75,8 +71,10 @@ Future<void> _pumpCompare(
   faults?.call(server.faults);
   final container = fakeContainer(server: server);
   if (lastMonth) container.read(selectedMonthProvider.notifier).prev();
-  await tester.pumpWidget(
-    fakeScope(container, const MaterialApp(home: ComparePage())),
+  await tester.pumpPage(
+    const ComparePage(),
+    container: container,
+    size: Size(390, height),
   );
   await tester.settle();
 }

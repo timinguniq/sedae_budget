@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:sedae_budget/entity/entity.dart';
 import 'package:sedae_budget/presentation/page/login/login.view_model.dart';
 import 'package:sedae_budget/presentation/presentation.dart';
-import 'package:sedae_budget/theme/theme.dart';
 
 import '../../helper/fakes.dart';
 
@@ -58,35 +56,15 @@ Future<StubServer> _seed(
 Future<ProviderContainer> _open(
   WidgetTester t,
   StubServer server, {
-  Size size = const Size(390, 844),
-  AppTheme? theme,
+  Size size = phoneSize,
+  bool dark = false,
 }) async {
-  t.view.physicalSize = size;
-  t.view.devicePixelRatio = 1.0;
-  addTearDown(t.view.reset);
-  final ads = FakeAdService();
-  final container = fakeContainer(
+  final container = await fakeAppContainer(
     server: server,
-    adService: ads,
-    themeModeStore: await fakeThemeModeStore(),
-    launchInterstitial: await fakeLaunchInterstitial(ads),
+    themeMode: dark ? ThemeMode.dark : ThemeMode.light,
   );
-  await t.pumpWidget(
-    fakeScope(
-      container,
-      // 앱(MyApp)처럼 watch한다. read만 하면 듣는 곳이 없어 라우터가 게이트의 변화를 받지 못한다.
-      Consumer(
-        builder: (_, ref, _) => MaterialApp.router(
-          routerConfig: ref.watch(routerProvider),
-          theme: materialTheme(theme ?? LightTheme()),
-        ),
-      ),
-    ),
-  );
-  await t.pump();
-  await t.pump(const Duration(milliseconds: 2100)); // 스플래시 2초
-  await t.settle();
-  rootNavigatorKey.currentContext!.push(RoutePath.setting.path);
+  await t.bootApp(container, size: size);
+  t.element(find.byType(MainShell)).openSetting();
   await t.settle();
   await t.scrollUntilVisible(find.text('회원 탈퇴'), 100);
   await t.tap(find.text('회원 탈퇴'));
@@ -276,9 +254,9 @@ void main() {
   });
 
   // 넘치면 테스트가 실패한다(RenderFlex overflow).
-  for (final (name, theme) in [('라이트', LightTheme()), ('다크', DarkTheme())]) {
+  for (final (name, dark) in [('라이트', false), ('다크', true)]) {
     testWidgets('작은 화면(360×640, $name)에서도 넘치지 않고 끝까지 할 수 있다', (t) async {
-      await _open(t, await _seed(t), size: const Size(360, 640), theme: theme);
+      await _open(t, await _seed(t), size: const Size(360, 640), dark: dark);
       await _agreeAndOpenSheet(t);
       await t.tap(_confirm);
       await t.settle();

@@ -6,6 +6,8 @@ import 'package:sedae_budget/entity/entity.dart';
 import 'package:sedae_budget/presentation/widget/common/failure_message.dart';
 import 'package:sedae_budget/presentation/widget/common/user_action_runner.dart';
 
+import '../../helper/app_tester.dart';
+
 const _offline = ErrorResult(reason: FailureReason.offline, message: '');
 
 /// 화면이 보내는 요청. 불린 횟수를 세고, [reply]가 끝날 때까지 기다린다.
@@ -44,11 +46,8 @@ class _HostState extends State<_Host> with UserActionRunner {
   );
 }
 
-Future<void> _pump(WidgetTester t, _Host host) => t.pumpWidget(
-  MaterialApp(
-    home: Scaffold(body: Center(child: host)),
-  ),
-);
+Future<void> _pump(WidgetTester t, _Host host) =>
+    t.pumpPart(Center(child: host));
 
 final _button = find.byType(TextButton);
 
@@ -150,7 +149,7 @@ void main() {
     await _pump(t, _Host(success, onSuccess: done.add));
     await t.tap(_button);
     await t.pump();
-    await t.pumpWidget(const MaterialApp(home: Scaffold()));
+    await t.pumpPage(const Scaffold());
 
     success.reply.complete(const Result.success(1));
     await t.pump();
@@ -159,7 +158,7 @@ void main() {
     await _pump(t, _Host(failure));
     await t.tap(_button);
     await t.pump();
-    await t.pumpWidget(const MaterialApp(home: Scaffold()));
+    await t.pumpPage(const Scaffold());
 
     failure.reply.complete(const Result.failure(_offline));
     await t.pumpAndSettle();
@@ -169,7 +168,7 @@ void main() {
 
   /// [host]를 다른 화면(BASE) 위에 push로 연 화면으로 띄운다.
   Future<NavigatorState> pumpPushed(WidgetTester t, _Host host) async {
-    await t.pumpWidget(const MaterialApp(home: Scaffold(body: Text('BASE'))));
+    await t.pumpPart(const Text('BASE'));
     final navigator = t.state<NavigatorState>(find.byType(Navigator));
     navigator.push(
       MaterialPageRoute<void>(builder: (_) => Scaffold(body: host)),

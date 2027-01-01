@@ -3,9 +3,8 @@ import 'dart:async';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:sedae_budget/core/ads/index.dart';
@@ -13,12 +12,9 @@ import 'package:sedae_budget/core/dependency_injection/dependency_injection.dart
 import 'package:sedae_budget/core/local_storage/secure_auth_token_store.dart';
 import 'package:sedae_budget/core/util/logger/custom_logger.dart';
 import 'package:sedae_budget/presentation/presentation.dart';
-import 'package:sedae_budget/theme/theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 final _logger = CustomLogger.create(tag: 'main');
-final _lightTheme = materialTheme(LightTheme());
-final _darkTheme = materialTheme(DarkTheme());
 
 Future<void> main() async {
   unawaited(
@@ -93,20 +89,8 @@ class MyApp extends ConsumerWidget {
         );
       }
     });
-    return MaterialApp.router(
-      builder: (context, child) => MediaQuery(
-        // 글자 크기는 고정하고 기기의 글자 크기 설정을 따르지 않는다(사용자 결정 2026-10-24, docs/architecture.md 테마).
-        data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
-        child: child!,
-      ),
-      routerConfig: ref.watch(routerProvider),
-      title: '세대 가계부',
-      // 앱은 한국어 하나다. Material 위젯의 문구(날짜 선택 창 등)도 기기 언어와 상관없이 한국어로 둔다.
-      supportedLocales: const [Locale('ko')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      debugShowCheckedModeBanner: false,
-      theme: _lightTheme,
-      darkTheme: _darkTheme,
+    return AppShell(
+      router: ref.watch(routerProvider),
       themeMode: ref.watch(themeModeProvider),
     );
   }

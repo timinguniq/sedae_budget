@@ -34,6 +34,7 @@ Future<void> _pump(
   List<Transaction> transactions, {
   List<CustomCategory> customs = const [],
   void Function(ServerFaults faults)? faults,
+  double height = 844,
 }) async {
   final server = await t.seedServer(
     profile: noIncomeProfile,
@@ -41,11 +42,10 @@ Future<void> _pump(
     transactions: transactions,
   );
   faults?.call(server.faults);
-  await t.pumpWidget(
-    fakeScope(
-      fakeContainer(server: server),
-      const MaterialApp(home: CategoryAnalysisPage()),
-    ),
+  await t.pumpPage(
+    const CategoryAnalysisPage(),
+    container: fakeContainer(server: server),
+    size: Size(390, height),
   );
   await t.settle();
 }
@@ -62,13 +62,10 @@ void main() {
 
   // 금액이 큰 6줄 밖은 '그 외' 한 줄로 묶고, 그 줄에는 또래 비교가 없다.
   testWidgets('7개 이상이면 6줄과 나머지를 묶은 그 외 줄을 보인다', (tester) async {
-    tester.view.physicalSize = const Size(390, 1600);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
     await _pump(tester, [
       for (var i = 0; i < 8; i++)
         _expense(1000 * (8 - i), BudgetCategory.values[i], 5),
-    ]);
+    ], height: 1600);
 
     final rows = tester
         .widgetList<CategoryRow>(find.byType(CategoryRow))
@@ -88,14 +85,11 @@ void main() {
 
   // 기본 분류 '기타'가 큰 줄에 들어도 나머지를 묶은 줄과 이름이 겹치지 않는다.
   testWidgets('기본 분류 기타 줄과 그 외 줄을 구별한다', (tester) async {
-    tester.view.physicalSize = const Size(390, 1600);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
     await _pump(tester, [
       _expense(9000, BudgetCategory.etc, 5),
       for (var i = 0; i < 7; i++)
         _expense(1000 * (8 - i), BudgetCategory.values[i], 5),
-    ]);
+    ], height: 1600);
 
     final labels = tester
         .widgetList<CategoryRow>(find.byType(CategoryRow))
@@ -165,11 +159,6 @@ void main() {
   });
 
   testWidgets('사용자 카테고리는 별도 행으로 나오고 또래 배지는 기본 분류에만 붙는다', (tester) async {
-    tester.view.physicalSize = const Size(390, 1200);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
     await _pump(
       tester,
       [
@@ -177,6 +166,7 @@ void main() {
         _expense(20000, BudgetCategory.etc, 6, customCategoryId: 'c1'),
       ],
       customs: const [_pet],
+      height: 1200,
     );
 
     expect(find.byType(CategoryRow), findsNWidgets(2));

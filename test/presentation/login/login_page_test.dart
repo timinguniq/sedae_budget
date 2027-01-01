@@ -1,6 +1,5 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sedae_budget/entity/entity.dart';
 import 'package:sedae_budget/presentation/page/login/login.page.dart';
@@ -24,19 +23,7 @@ void main() {
   testWidgets('로그인이 실패하면 이유를 보여주고 로그인 화면에 머문다', (t) async {
     final container = fakeContainer(server: _failingLogin());
 
-    t.view.physicalSize = const Size(390, 844);
-    t.view.devicePixelRatio = 1.0;
-    addTearDown(t.view.reset);
-
-    await t.pumpWidget(
-      fakeScope(
-        container,
-        MaterialApp(
-          home: const LoginPage(),
-          theme: materialTheme(LightTheme()),
-        ),
-      ),
-    );
+    await t.pumpPage(const LoginPage(), container: container);
     await t.pump();
 
     await t.tap(find.text('카카오로 시작하기'));
@@ -53,19 +40,7 @@ void main() {
   testWidgets('서버 문구가 비어 있어도 이유를 보여준다', (t) async {
     final container = fakeContainer(server: _failingLogin(''));
 
-    t.view.physicalSize = const Size(390, 844);
-    t.view.devicePixelRatio = 1.0;
-    addTearDown(t.view.reset);
-
-    await t.pumpWidget(
-      fakeScope(
-        container,
-        MaterialApp(
-          home: const LoginPage(),
-          theme: materialTheme(LightTheme()),
-        ),
-      ),
-    );
+    await t.pumpPage(const LoginPage(), container: container);
     await t.pump();
 
     await t.tap(find.text('카카오로 시작하기'));
@@ -81,17 +56,9 @@ void main() {
   testWidgets('로그인 응답을 기다리는 동안 다시 눌러도 한 번만 보낸다', (t) async {
     final server = StubServer();
     final reply = server.faults.hold('POST', '/v1/auth/login');
-    t.view.physicalSize = const Size(390, 844);
-    t.view.devicePixelRatio = 1.0;
-    addTearDown(t.view.reset);
-    await t.pumpWidget(
-      fakeScope(
-        fakeContainer(server: server),
-        MaterialApp(
-          home: const LoginPage(),
-          theme: materialTheme(LightTheme()),
-        ),
-      ),
+    await t.pumpPage(
+      const LoginPage(),
+      container: fakeContainer(server: server),
     );
     await t.pump();
 
@@ -106,21 +73,9 @@ void main() {
   });
 
   testWidgets('renders 3 social buttons and kakao tap signs in', (t) async {
-    t.view.physicalSize = const Size(390, 844);
-    t.view.devicePixelRatio = 1.0;
-    addTearDown(t.view.reset);
-
     final container = fakeContainer();
 
-    await t.pumpWidget(
-      fakeScope(
-        container,
-        MaterialApp(
-          home: const LoginPage(),
-          theme: materialTheme(LightTheme()),
-        ),
-      ),
-    );
+    await t.pumpPage(const LoginPage(), container: container);
     await t.pump();
 
     expect(find.text('카카오로 시작하기'), findsOneWidget);
@@ -137,19 +92,8 @@ void main() {
   // App Store 심사 지침 4.8: 소셜 로그인을 쓰는 iOS 앱은 Apple 로그인도 제공한다.
   testWidgets('iOS에서는 네 번째 버튼으로 Apple 로그인을 할 수 있다', (t) async {
     FakePlatformViews.install();
-    t.view.physicalSize = const Size(390, 844);
-    t.view.devicePixelRatio = 1.0;
-    addTearDown(t.view.reset);
     final container = fakeContainer();
-    await t.pumpWidget(
-      fakeScope(
-        container,
-        MaterialApp(
-          home: const LoginPage(),
-          theme: materialTheme(LightTheme()),
-        ),
-      ),
-    );
+    await t.pumpPage(const LoginPage(), container: container);
     await t.pump();
 
     Rect button(String title) => t.getRect(
@@ -171,27 +115,14 @@ void main() {
   // iOS 15를 쓸 수 있는 가장 작은 iPhone(SE 1세대). 버튼 네 개에 만료 안내까지 뜨면 24px 넘쳤다.
   testWidgets('가장 작은 iPhone에서 만료 안내가 떠도 넘치지 않는다', (t) async {
     FakePlatformViews.install();
-    // 테스트 기본 글꼴은 실제보다 넓어 줄이 더 바뀐다. 앱 글꼴로 잰다.
-    final pretendard = FontLoader('Pretendard');
-    for (final weight in ['Medium', 'SemiBold', 'Bold', 'ExtraBold']) {
-      pretendard.addFont(rootBundle.load('asset/font/Pretendard-$weight.otf'));
-    }
-    await t.runAsync(pretendard.load);
-    t.view.physicalSize = const Size(320, 568);
-    t.view.devicePixelRatio = 1.0;
     t.view.padding = const FakeViewPadding(top: 20);
-    addTearDown(t.view.reset);
     final container = fakeContainer();
     container.read(sessionExpiredProvider.notifier).mark();
 
-    await t.pumpWidget(
-      fakeScope(
-        container,
-        MaterialApp(
-          home: const LoginPage(),
-          theme: materialTheme(LightTheme()),
-        ),
-      ),
+    await t.pumpPage(
+      const LoginPage(),
+      container: container,
+      size: const Size(320, 568),
     );
     await t.pump();
 
@@ -211,18 +142,7 @@ void main() {
 
   // 핸드오프: 두 낱말은 밑줄 링크(600, #8C857D), 나머지 글자는 그대로(500·10.5, #B8B0A8).
   testWidgets('고지문의 이용약관·개인정보처리방침은 밑줄 링크다', (t) async {
-    t.view.physicalSize = const Size(390, 844);
-    t.view.devicePixelRatio = 1.0;
-    addTearDown(t.view.reset);
-    await t.pumpWidget(
-      fakeScope(
-        fakeContainer(),
-        MaterialApp(
-          home: const LoginPage(),
-          theme: materialTheme(LightTheme()),
-        ),
-      ),
-    );
+    await t.pumpPage(const LoginPage(), container: fakeContainer());
     await t.pump();
 
     final notice = t.widget<Text>(find.textContaining('동의하는 것으로 간주됩니다'));

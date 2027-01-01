@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:sedae_budget/presentation/page/onboarding/profile.view_model.dart';
 import 'package:sedae_budget/presentation/presentation.dart';
 import 'package:sedae_budget/theme/theme.dart';
@@ -100,7 +99,7 @@ class _SplashPageState extends ConsumerState<SplashPage> {
     bool sessionReady() =>
         container.read(sessionGateProvider) == SessionGate.ready;
     // 어디로 갈지(로그인·온보딩·연결 안 됨·홈)는 전역 가드(sessionRedirect)가 정한다.
-    context.go(RoutePath.budgetHome.path);
+    context.goHome();
     // 전면 광고는 홈에 닿을 때(세션 준비됨)만, 로드를 기다린 뒤에도 세션이 준비됨일 때만 띄운다. 가드가 로그인·온보딩·
     // 연결 안 됨으로 보내거나 기다리는 동안 세션이 끝나면 이번 실행에는 띄우지 않는다. 로드한 광고는 쓰이지 않은 채
     // 광고 서비스에 남고(다음 로드가 정리한다), 실행 카운트는 이미 0으로 돌아가 다음 N번째 실행에 다시 띄운다.

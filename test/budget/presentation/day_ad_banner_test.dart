@@ -23,11 +23,9 @@ class _FakeBanner {
 
 /// [loaded]를 배너 로드 결과로 쓰는 [DayAdBanner]를 띄운다.
 Future<void> _pump(WidgetTester tester, Future<LoadedBanner?> loaded) =>
-    tester.pumpWidget(
-      fakeScope(
-        fakeContainer(adService: FakeAdService(banner: loaded)),
-        const MaterialApp(home: Scaffold(body: DayAdBanner())),
-      ),
+    tester.pumpPart(
+      const DayAdBanner(),
+      container: fakeContainer(adService: FakeAdService(banner: loaded)),
     );
 
 void main() {

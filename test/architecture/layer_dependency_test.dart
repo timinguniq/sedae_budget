@@ -31,6 +31,33 @@ List<String> violations(
   return out;
 }
 
+/// [dir] 아래 .dart 파일(생성 파일 제외)의 코드(주석 줄 제외)에서 [pattern]과 맞는 곳을 `경로 → 글자`로 모은다.
+/// [skip]이 true를 돌려주는 파일은 검사에서 제외한다.
+List<String> codeMatches(
+  String dir,
+  RegExp pattern, {
+  bool Function(String path)? skip,
+}) {
+  final out = <String>[];
+  for (final f in Directory(dir).listSync(recursive: true).whereType<File>()) {
+    final p = f.path;
+    if (!p.endsWith('.dart') ||
+        p.endsWith('.g.dart') ||
+        p.endsWith('.freezed.dart')) {
+      continue;
+    }
+    if (skip?.call(p) ?? false) continue;
+    final code = f
+        .readAsLinesSync()
+        .where((l) => !l.trimLeft().startsWith('//'))
+        .join('\n');
+    for (final m in pattern.allMatches(code)) {
+      out.add('$p → ${m[0]}');
+    }
+  }
+  return out;
+}
+
 /// `lib/<path>` 바로 아래 폴더 이름.
 List<String> subfolders(String path) => Directory('lib/$path')
     .listSync()
@@ -111,6 +138,31 @@ void main() {
         skip: (p) =>
             p.startsWith('lib/presentation/service/') &&
             p.endsWith('_provider.dart'),
+      ),
+      isEmpty,
+    );
+  });
+
+  // 어느 경로에 무엇을 넘기는지는 route/만 안다. 밖에서 직접 열면 넘길 값을 빠뜨려도 컴파일된다.
+  test('화면은 route/의 OpenScreen·CloseScreen으로만 열고 닫는다(go_router를 직접 부르지 않는다)', () {
+    expect(
+      codeMatches(
+        'lib/presentation',
+        RegExp(
+          r'\bRoutePath\b|\.\s*(go|push|pushReplacement|replace)(Named)?\s*(<[^()]*>)?\(',
+        ),
+        skip: (p) => p.startsWith('lib/presentation/route/'),
+      ),
+      isEmpty,
+    );
+  });
+
+  // 테스트가 껍데기를 따로 만들면 앱의 테마·한국어·글자 크기가 빠진 화면을 검사하게 된다.
+  test('위젯 테스트는 앱과 같은 껍데기(test/helper/app_tester.dart)로 띄운다', () {
+    expect(
+      codeMatches(
+        'test',
+        RegExp(r'\b(Material|Cupertino|Widgets)App(\.router)?\('),
       ),
       isEmpty,
     );

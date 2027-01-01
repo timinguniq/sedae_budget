@@ -10,15 +10,13 @@ import 'package:sedae_budget/theme/theme.dart';
 import '../../helper/fakes.dart';
 
 /// 설정 화면과 같은 구성: 프로필 카드 + 하단 로그아웃 버튼.
-Widget _wrap(ProviderContainer container) => fakeScope(
-  container,
-  MaterialApp(
-    home: const Scaffold(
-      body: Column(children: [ProfileCard(), LogoutButton()]),
-    ),
-    theme: materialTheme(LightTheme()),
-  ),
-);
+Future<void> _pump(WidgetTester t, ProviderContainer container) async {
+  await t.pumpPart(
+    const Column(children: [ProfileCard(), LogoutButton()]),
+    container: container,
+  );
+  await t.settle();
+}
 
 void main() {
   setUp(TestWidgetsFlutterBinding.ensureInitialized);
@@ -26,12 +24,7 @@ void main() {
   // 세션 게이트가 로그아웃 상태에선 설정을 보여주지 않는다. 로그아웃 직후 한 프레임은 아무것도 그리지 않는다.
   testWidgets('signed out: draws neither the card nor 로그아웃', (t) async {
     final container = fakeContainer();
-    t.view.physicalSize = const Size(390, 844);
-    t.view.devicePixelRatio = 1.0;
-    addTearDown(t.view.reset);
-
-    await t.pumpWidget(_wrap(container));
-    await t.settle();
+    await _pump(t, container);
 
     expect(find.byType(MascotDongle), findsNothing);
     expect(find.text('로그아웃'), findsNothing);
@@ -42,12 +35,7 @@ void main() {
     'logged-in: shows nickname + provider badge; logout clears both',
     (t) async {
       final container = fakeContainer(server: await t.seedServer());
-      t.view.physicalSize = const Size(390, 844);
-      t.view.devicePixelRatio = 1.0;
-      addTearDown(t.view.reset);
-
-      await t.pumpWidget(_wrap(container));
-      await t.settle();
+      await _pump(t, container);
 
       expect(find.text('카카오 사용자'), findsOneWidget);
       expect(find.text('카카오 로그인'), findsOneWidget); // 프로필(나이대) 없을 때의 부제
@@ -73,12 +61,7 @@ void main() {
         ),
       ),
     );
-    t.view.physicalSize = const Size(390, 844);
-    t.view.devicePixelRatio = 1.0;
-    addTearDown(t.view.reset);
-
-    await t.pumpWidget(_wrap(container));
-    await t.settle();
+    await _pump(t, container);
 
     expect(find.text(AgeGroup.thirties.label), findsOneWidget);
     expect(find.text('Google'), findsOneWidget);

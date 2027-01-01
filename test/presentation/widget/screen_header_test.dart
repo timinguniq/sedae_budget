@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:sedae_budget/presentation/presentation.dart';
 import 'package:sedae_budget/theme/theme.dart';
 
+import '../../helper/app_tester.dart';
+
 /// [initialLocation]에서 시작하는 라우터: '/start'(START), '/page'(머리글), 홈(HOME).
 GoRouter _router(String initialLocation) => GoRouter(
   initialLocation: initialLocation,
@@ -26,7 +28,7 @@ GoRouter _router(String initialLocation) => GoRouter(
 void main() {
   testWidgets('돌아갈 화면이 없으면(웹에서 주소로 바로 연 경우) 닫기는 홈으로 간다', (t) async {
     final router = _router('/page');
-    await t.pumpWidget(MaterialApp.router(routerConfig: router));
+    await t.pumpRouter(router);
 
     await t.tap(find.byType(ScreenCloseButton));
     await t.pumpAndSettle();
@@ -37,7 +39,7 @@ void main() {
 
   testWidgets('연 화면이 있으면 닫기는 그 화면으로 돌아간다', (t) async {
     final router = _router('/start');
-    await t.pumpWidget(MaterialApp.router(routerConfig: router));
+    await t.pumpRouter(router);
     router.push('/page');
     await t.pumpAndSettle();
     expect(find.text('머리글'), findsOneWidget);
@@ -50,18 +52,13 @@ void main() {
   });
 
   group('제목', () {
-    /// [header]를 [theme]으로 그리고 제목 Text를 돌려준다.
+    /// [header]를 그리고 제목 Text를 돌려준다.
     Future<Text> pumpTitle(
       WidgetTester t,
       ScreenHeader header, {
-      ThemeData? theme,
+      bool dark = false,
     }) async {
-      await t.pumpWidget(
-        MaterialApp(
-          theme: theme,
-          home: Scaffold(body: header),
-        ),
-      );
+      await t.pumpPart(header, dark: dark);
       return t.widget<Text>(find.text(header.title));
     }
 
@@ -98,7 +95,7 @@ void main() {
             color: Color(0xFFFF0000),
           ),
         ),
-        theme: ThemeData(brightness: Brightness.dark),
+        dark: true,
       );
 
       expect(title.style!.fontSize, 17);

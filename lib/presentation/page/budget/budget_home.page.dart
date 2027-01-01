@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:sedae_budget/entity/entity.dart';
 import 'package:sedae_budget/presentation/page/budget/widget/peer_rank_card.dart';
 import 'package:sedae_budget/presentation/page/budget/widget/savings_rate_card.dart';
@@ -46,7 +45,7 @@ class BudgetHomePage extends ConsumerWidget {
                   ],
                 ),
                 GestureDetector(
-                  onTap: () => context.push(RoutePath.setting.path),
+                  onTap: context.openSetting,
                   child: const MascotDongle(ring: false),
                 ),
               ],
@@ -76,16 +75,12 @@ class BudgetHomePage extends ConsumerWidget {
                         :final rank?,
                       )) ...[
                         const SizedBox(height: 13),
-                        PeerRankCard(
-                          rank: rank,
-                          onDetail: () => context.go(RoutePath.compare.path),
-                        ),
+                        PeerRankCard(rank: rank, onDetail: context.goCompare),
                       ],
                       const SizedBox(height: 13),
                       TopCategoryCard(
                         top: o.topCategories(3),
-                        onTap: () =>
-                            context.push(RoutePath.categoryAnalysis.path),
+                        onTap: context.openCategoryAnalysis,
                       ),
                       if (savingsRate != null) ...[
                         const SizedBox(height: 13),
@@ -124,10 +119,7 @@ class BudgetHomePage extends ConsumerWidget {
                               (t) => TransactionTile(
                                 tx: t,
                                 label: m.labelOf(t),
-                                onTap: () => context.push(
-                                  RoutePath.transactionEdit.path,
-                                  extra: t,
-                                ),
+                                onTap: () => context.openTransaction(t),
                               ),
                             ),
                     ],

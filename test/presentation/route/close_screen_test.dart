@@ -42,9 +42,6 @@ void main() {
   // 약관만 홈으로 보냈다. 실제 행선지는 전역 가드가 정한다.
   for (final MapEntry(key: name, value: (page, icon)) in _pages.entries) {
     testWidgets('$name: 돌아갈 화면이 없으면 닫기는 홈으로 간다', (t) async {
-      t.view.physicalSize = const Size(390, 844);
-      t.view.devicePixelRatio = 1.0;
-      addTearDown(t.view.reset);
       final server = await t.seedServer(profile: noIncomeProfile);
       final container = fakeContainer(
         server: server,
@@ -60,9 +57,7 @@ void main() {
           ),
         ],
       );
-      await t.pumpWidget(
-        fakeScope(container, MaterialApp.router(routerConfig: router)),
-      );
+      await t.pumpRouter(router, container: container);
       await t.settle();
 
       await t.tap(find.byIcon(icon));

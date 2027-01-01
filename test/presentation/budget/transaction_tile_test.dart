@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:sedae_budget/entity/entity.dart';
 import 'package:sedae_budget/presentation/page/budget/widget/transaction_tile.dart';
-import 'package:sedae_budget/theme/theme.dart';
+
+import '../../helper/app_tester.dart';
 
 void main() {
   setUpAll(() => initializeDateFormatting('ko'));
@@ -17,14 +17,7 @@ void main() {
       type: TransactionType.expense,
     );
 
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: materialTheme(LightTheme()),
-        home: Scaffold(
-          body: TransactionTile(tx: tx, label: '🐶간식'),
-        ),
-      ),
-    );
+    await tester.pumpPart(TransactionTile(tx: tx, label: '🐶간식'));
 
     expect(tester.takeException(), isNull);
     expect(find.text('🐶'), findsOneWidget);
