@@ -7,14 +7,18 @@ enum UserAction {
   load('불러오지 못했어요'),
   signIn('로그인하지 못했어요'),
   signOut('로그아웃하지 못했어요'),
-  deleteAccount('탈퇴하지 못했어요');
+  deleteAccount('탈퇴하지 못했어요', unsure: '탈퇴됐는지 확인하지 못했어요');
 
-  const UserAction(this.failed);
+  const UserAction(this.failed, {this.unsure});
 
   final String failed;
+
+  /// 됐는지 모르는 실패([ErrorResult.mayHaveApplied])에 [failed] 대신 쓰는 말. null이면 구별하지 않는다
+  /// (다시 읽거나 다시 저장하면 맞춰지는 일이라 실패라고 해도 된다).
+  final String? unsure;
 }
 
-/// [error]를 사용자에게 보여줄 문구로 바꾼다: "{하던 일}. {이유}".
+/// [error]를 사용자에게 보여줄 문구로 바꾼다: "{하던 일}. {이유}"(됐는지 모르면 [UserAction.unsure]).
 ///
 /// [error]는 저장소가 돌려준 [ErrorResult]이거나, 화면이 AsyncError로 받은 오류다.
 /// 서버가 쓴 문구는 사용자가 고칠 수 있는 실패(conflict·invalid)에서만 이유로 쓴다.
@@ -25,6 +29,9 @@ String failureMessage(UserAction action, Object error) {
     ResultFailure f => f.error,
     _ => null,
   };
+  if (action.unsure case final unsure? when failure?.mayHaveApplied ?? false) {
+    return '$unsure. 다시 시도해 주세요';
+  }
   return '${action.failed}. ${_reason(failure)}';
 }
 

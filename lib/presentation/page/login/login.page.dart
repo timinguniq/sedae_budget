@@ -29,7 +29,9 @@ class _LoginPageState extends ConsumerState<LoginPage> with UserActionRunner {
 
   @override
   Widget build(BuildContext context) {
-    final expired = ref.watch(sessionExpiredProvider);
+    final expired =
+        ref.watch(authProvider).value ==
+        const SignInState.signedOut(SignOutReason.expired);
     return DefaultLayout(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(26, 0, 26, 32),

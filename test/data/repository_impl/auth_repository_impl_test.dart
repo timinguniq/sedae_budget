@@ -36,18 +36,21 @@ void main() {
     repo = server.auth;
   });
 
-  test('no token → currentUser null', () async {
-    expect((await repo.currentUser()).unwrap(), isNull);
+  test('no token → 이유 없는 로그아웃', () async {
+    expect((await repo.signInState()).unwrap(), const SignInState.signedOut());
   });
 
   test(
-    'signIn stores token and returns user; currentUser round-trips',
+    'signIn stores token and returns user; signInState round-trips',
     () async {
       final u = (await repo.signIn(AuthProvider.naver)).unwrap();
       expect(u.nickname, '네이버 사용자');
       expect(u.provider, AuthProvider.naver);
       expect(tokens.token, isNotEmpty);
-      expect((await repo.currentUser()).unwrap()?.provider, AuthProvider.naver);
+      expect(
+        (await repo.signInState()).unwrap().user?.provider,
+        AuthProvider.naver,
+      );
     },
   );
 
@@ -77,20 +80,20 @@ void main() {
     expect(tokens.token, isNull);
   });
 
-  test('invalid token → 401 → token cleared, 미로그인으로 성공', () async {
+  test('invalid token → 401 → token cleared, 만료된 로그아웃으로 성공', () async {
     tokens.token = 'garbage';
-    final res = await repo.currentUser();
-    expect(res.failureOrNull, isNull, reason: '무효 세션은 실패가 아니라 미로그인이다');
-    expect(res.unwrap(), isNull);
+    final res = await repo.signInState();
+    expect(res.failureOrNull, isNull, reason: '무효 세션은 실패가 아니라 로그아웃이다');
+    expect(res.unwrap(), const SignInState.signedOut(SignOutReason.expired));
     expect(tokens.token, isNull);
   });
 
-  test('서버가 저장된 토큰을 거부하면 sessionExpired로 알린다', () async {
+  test('서버가 저장된 토큰을 거부하면 sessionEnded로 만료를 알린다', () async {
     await repo.signIn(AuthProvider.kakao);
-    final expired = expectLater(repo.sessionExpired, emits(null));
+    final ended = expectLater(repo.sessionEnded, emits(SignOutReason.expired));
     tokens.token = 'garbage';
-    await repo.currentUser();
-    await expired;
+    await repo.signInState();
+    await ended;
   });
 
   test('signOut은 기기 토큰을 지우고 서버 세션도 끝낸다', () async {
@@ -100,7 +103,7 @@ void main() {
     expect(tokens.token, isNull);
     // 지운 토큰으로 서버에 알렸으므로 그 토큰은 더 쓸 수 없다.
     tokens.token = old;
-    expect((await repo.currentUser()).unwrap(), isNull);
+    expect((await repo.signInState()).unwrap().user, isNull);
   });
 
   test('server error on /me → server 실패, 토큰은 그대로', () async {
@@ -108,7 +111,7 @@ void main() {
     final saved = tokens.token;
     server.faults.fail('GET', '/v1/me', reason: FailureReason.server);
     expect(
-      (await repo.currentUser()).failureOrNull?.reason,
+      (await repo.signInState()).failureOrNull?.reason,
       FailureReason.server,
     );
     expect(tokens.token, saved); // 500은 토큰을 지우지 않는다
@@ -120,10 +123,10 @@ void main() {
       await server.signIn(AuthProvider.kakao);
       tokens.failRead = true;
 
-      final res = await repo.currentUser();
+      final res = await repo.signInState();
 
       expect(res.failureOrNull, isNull);
-      expect(res.unwrap(), isNull);
+      expect(res.unwrap(), const SignInState.signedOut());
       expect(server.faults.count('GET', '/v1/me'), 0);
       tokens.failRead = false;
       expect(tokens.token, isNull);
@@ -144,7 +147,7 @@ void main() {
       expect(tokens.token, isNotNull);
       expect(server.faults.count('POST', '/v1/auth/logout'), 0);
       tokens.failClear = false;
-      expect((await repo.currentUser()).unwrap(), testUser);
+      expect((await repo.signInState()).unwrap().user, testUser);
     });
   });
 
@@ -161,7 +164,7 @@ void main() {
       await server.seed(profile: noIncomeProfile);
       final old = tokens.token;
       var expired = 0;
-      repo.sessionExpired.listen((_) => expired++);
+      repo.sessionEnded.listen((_) => expired++);
 
       expect((await repo.deleteAccount()).failureOrNull, isNull);
 
@@ -181,7 +184,7 @@ void main() {
         expect((await repo.deleteAccount()).failureOrNull?.reason, reason);
         expect(tokens.token, saved);
       }
-      expect((await repo.currentUser()).unwrap(), testUser);
+      expect((await repo.signInState()).unwrap().user, testUser);
     });
 
     // 계정은 이미 없다. 남은 토큰은 서버가 거부하므로 다음에 켤 때 지워진다.
@@ -190,8 +193,107 @@ void main() {
       tokens.failClear = true;
       expect((await repo.deleteAccount()).failureOrNull, isNull);
       tokens.failClear = false;
-      expect((await repo.currentUser()).unwrap(), isNull);
+      expect((await repo.signInState()).unwrap().user, isNull);
       expect(tokens.token, isNull);
+    });
+
+    // 응답을 잃으면 계정이 남아 있는지 물어 정한다. 화면까지의 동작은 account_delete_page_test가 본다.
+    group('응답을 잃으면', () {
+      test('계정이 없으면 성공이고, 만료가 아니라 탈퇴로 알린다', () async {
+        await server.signIn(AuthProvider.kakao);
+        server.faults.loseResponse('DELETE', '/v1/me');
+        final ended = <SignOutReason>[];
+        repo.sessionEnded.listen(ended.add);
+
+        expect((await repo.deleteAccount()).failureOrNull, isNull);
+
+        expect(tokens.token, isNull);
+        await pumpEventQueue();
+        expect(ended, [SignOutReason.accountDeleted]);
+      });
+
+      test('계정이 남아 있으면 반영되지 않은 실패다. 나중에 거부되면 만료다', () async {
+        await server.signIn(AuthProvider.kakao);
+        server.faults.fail(
+          'DELETE',
+          '/v1/me',
+          reason: FailureReason.timeout,
+          times: 1,
+        );
+
+        final failure = (await repo.deleteAccount()).failureOrNull;
+
+        expect(failure?.reason, FailureReason.timeout);
+        expect(failure?.mayHaveApplied, isFalse);
+        tokens.token = 'garbage';
+        expect(
+          (await repo.signInState()).unwrap(),
+          const SignInState.signedOut(SignOutReason.expired),
+        );
+      });
+
+      test('묻지도 못하면 반영됐을 수 있는 실패다. 나중에 거부되면 탈퇴다', () async {
+        await server.signIn(AuthProvider.kakao);
+        server.faults
+          ..loseResponse('DELETE', '/v1/me')
+          ..fail('GET', '/v1/me', times: 1);
+
+        final failure = (await repo.deleteAccount()).failureOrNull;
+
+        expect(failure?.reason, FailureReason.offline);
+        expect(failure?.mayHaveApplied, isTrue);
+        expect(tokens.token, isNotNull);
+        expect(
+          (await repo.signInState()).unwrap(),
+          const SignInState.signedOut(SignOutReason.accountDeleted),
+        );
+      });
+
+      // 지난번 탈퇴가 됐는지 아직 모른다. 이번 요청이 서버에 닿지 못했다고 '탈퇴하지 못했다'고 하지 않는다.
+      test('모르는 채 다시 시도한 탈퇴가 서버에 닿지 못하면 여전히 모른다', () async {
+        await server.signIn(AuthProvider.kakao);
+        server.faults
+          ..loseResponse('DELETE', '/v1/me')
+          ..fail('GET', '/v1/me', times: 2);
+        await repo.deleteAccount();
+        server.faults.fail('DELETE', '/v1/me', times: 1);
+
+        final failure = (await repo.deleteAccount()).failureOrNull;
+
+        expect(failure?.mayHaveApplied, isTrue);
+      });
+
+      test('모르는 채 다시 로그인하면 새 세션의 만료는 만료다', () async {
+        await server.signIn(AuthProvider.kakao);
+        server.faults
+          ..loseResponse('DELETE', '/v1/me')
+          ..fail('GET', '/v1/me', times: 1);
+        await repo.deleteAccount();
+
+        await server.signIn(AuthProvider.kakao);
+        tokens.token = 'garbage';
+
+        expect(
+          (await repo.signInState()).unwrap(),
+          const SignInState.signedOut(SignOutReason.expired),
+        );
+      });
+    });
+
+    // 탈퇴와 상관없이 세션이 끝나 있었다. 계정이 지워졌다고 하지 않는다.
+    test('탈퇴 요청이 처음부터 거부되면 탈퇴가 아니라 만료다', () async {
+      await server.signIn(AuthProvider.kakao);
+      tokens.token = 'garbage';
+      final ended = expectLater(
+        repo.sessionEnded,
+        emits(SignOutReason.expired),
+      );
+      expect(
+        (await repo.deleteAccount()).failureOrNull?.reason,
+        FailureReason.unauthorized,
+      );
+      await ended;
+      expect(server.faults.count('GET', '/v1/me'), 0);
     });
   });
 }

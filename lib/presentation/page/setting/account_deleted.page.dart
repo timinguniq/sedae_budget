@@ -56,7 +56,7 @@ class AccountDeletedPage extends ConsumerWidget {
               InkButton(
                 label: '처음으로',
                 onPressed: () =>
-                    ref.read(accountDeletedProvider.notifier).clear(),
+                    ref.read(authProvider.notifier).confirmDeleted(),
               ),
             ],
           ),

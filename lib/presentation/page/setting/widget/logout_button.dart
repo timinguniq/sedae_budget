@@ -20,7 +20,7 @@ class _LogoutButtonState extends ConsumerState<LogoutButton>
 
   @override
   Widget build(BuildContext context) {
-    final user = ref.watch(authProvider).value;
+    final user = ref.watch(authProvider).value?.user;
     if (user == null) return const SizedBox.shrink();
     final coral = context.color.primary.normal;
     final dark = context.theme.brightness == Brightness.dark;

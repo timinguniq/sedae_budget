@@ -16,7 +16,7 @@ Future<T> readSessionData<T>(
   required T signedOut,
   required Future<T> Function() read,
 }) async {
-  if (await ref.watch(authProvider.future) == null) return signedOut;
+  if ((await ref.watch(authProvider.future)).user == null) return signedOut;
   return read();
 }
 

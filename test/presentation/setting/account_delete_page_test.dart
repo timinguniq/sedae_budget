@@ -21,6 +21,7 @@ const _pageMark = '탈퇴하면 내 기록이\n모두 삭제돼요';
 const _sheetMark = '정말 탈퇴하시겠어요?';
 const _doneMark = '탈퇴가 완료됐어요';
 const _loginMark = 'Google로 시작하기';
+const _expiredMark = '로그인이 만료됐어요. 다시 로그인해 주세요';
 
 final _agree = find.byKey(const Key('account-delete-agree'));
 final _openSheet = find.byKey(const Key('account-delete-button'));
@@ -193,7 +194,7 @@ void main() {
     await t.settle();
     expect(find.text(_loginMark), findsOneWidget);
     expect(find.text(_doneMark), findsNothing);
-    expect(find.text('로그인이 만료됐어요. 다시 로그인해 주세요'), findsNothing);
+    expect(find.text(_expiredMark), findsNothing);
 
     // 다시 가입하면 프로필부터 새로 고르는 빈 계정이다.
     await t.tap(find.text('카카오로 시작하기'));
@@ -212,7 +213,10 @@ void main() {
     expect(find.text('탈퇴하지 못했어요. 인터넷에 연결되어 있지 않아요'), findsOneWidget);
     expect(find.text(_sheetMark), findsOneWidget);
     expect(find.byType(SnackBar), findsNothing);
-    expect(container.read(authProvider).value?.provider, AuthProvider.kakao);
+    expect(
+      container.read(authProvider).value?.user?.provider,
+      AuthProvider.kakao,
+    );
 
     await t.tap(_confirm);
     await t.pump(Duration.zero);
@@ -223,6 +227,87 @@ void main() {
     expect(find.textContaining('지출·수입 기록 3건과'), findsOneWidget);
     await t.settle();
     expect(find.text(_doneMark), findsOneWidget);
+  });
+
+  // 탈퇴 요청이 서버에 닿은 뒤 응답을 잃으면, 지워졌는지 계정을 다시 조회해 확인한다.
+  // 이전에는 '탈퇴하지 못했어요'라고 한 뒤, 다음 요청에서 '로그인이 만료됐어요'로 튕겼다.
+  group('탈퇴 응답을 잃으면', () {
+    testWidgets('계정이 이미 지워졌으면 완료 화면이다', (t) async {
+      final server = await _seed(t);
+      server.faults.loseResponse('DELETE', '/v1/me');
+      await _open(t, server);
+      await _agreeAndOpenSheet(t);
+
+      await t.tap(_confirm);
+      await t.settle();
+
+      expect(find.text(_doneMark), findsOneWidget);
+      expect(server.tokens.token, isNull);
+      await t.tap(find.text('처음으로'));
+      await t.settle();
+      expect(find.text(_loginMark), findsOneWidget);
+      expect(find.text(_expiredMark), findsNothing);
+    });
+
+    testWidgets('계정이 남아 있으면 탈퇴하지 못했다고 하고, 다시 누르면 된다', (t) async {
+      final server = await _seed(t);
+      // 서버가 처리하지 않았는데 앱은 시간 초과로 안다.
+      server.faults.fail(
+        'DELETE',
+        '/v1/me',
+        reason: FailureReason.timeout,
+        times: 1,
+      );
+      await _open(t, server);
+      await _agreeAndOpenSheet(t);
+
+      await t.tap(_confirm);
+      await t.settle();
+      expect(find.text('탈퇴하지 못했어요. 응답이 늦어요. 잠시 후 다시 시도해 주세요'), findsOneWidget);
+      expect(find.text(_sheetMark), findsOneWidget);
+
+      await t.tap(_confirm);
+      await t.settle();
+      expect(find.text(_doneMark), findsOneWidget);
+    });
+
+    testWidgets('조회도 못 하면 모른다고 하고, 다시 눌러 계정이 없으면 완료 화면이다', (t) async {
+      final server = await _seed(t);
+      await _open(t, server);
+      await _agreeAndOpenSheet(t);
+      server.faults
+        ..loseResponse('DELETE', '/v1/me')
+        ..fail('GET', '/v1/me', times: 1);
+
+      await t.tap(_confirm);
+      await t.settle();
+      expect(find.text('탈퇴됐는지 확인하지 못했어요. 다시 시도해 주세요'), findsOneWidget);
+      expect(find.textContaining('탈퇴하지 못했어요'), findsNothing);
+      expect(find.text(_sheetMark), findsOneWidget);
+
+      await t.tap(_confirm); // 계정이 없어 서버가 401로 답한다
+      await t.settle();
+      expect(find.text(_doneMark), findsOneWidget);
+    });
+
+    // 시트를 닫고 앱을 계속 쓰다가 서버가 토큰을 거부한다.
+    testWidgets('모르는 채로 앱을 쓰다 계정이 없는 것을 알면 만료가 아니라 완료 화면이다', (t) async {
+      final server = await _seed(t);
+      await _open(t, server);
+      await _agreeAndOpenSheet(t);
+      server.faults
+        ..loseResponse('DELETE', '/v1/me')
+        ..fail('GET', '/v1/me', times: 1);
+      await t.tap(_confirm);
+      await t.settle();
+      await t.tap(_cancel);
+      await t.settle();
+
+      await t.untilDone(server.categories.getAll());
+      await t.settle();
+
+      expect(find.text(_doneMark), findsOneWidget);
+    });
   });
 
   // 이미 보낸 탈퇴는 취소할 수 없다. 닫히면 취소된 것으로 보인다.

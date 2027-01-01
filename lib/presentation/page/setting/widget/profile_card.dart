@@ -13,7 +13,7 @@ class ProfileCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(authProvider).value;
+    final user = ref.watch(authProvider).value?.user;
     if (user == null) return const SizedBox.shrink();
     final ageGroup = ref.watch(userProfileProvider).value?.ageGroup;
     final subtitle = ageGroup?.label ?? '${user.provider.label} 로그인';

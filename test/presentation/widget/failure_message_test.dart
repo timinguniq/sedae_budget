@@ -31,6 +31,22 @@ void main() {
     }
   });
 
+  test('탈퇴가 됐는지 모르면 못 했다고 하지 않는다. 다른 일은 구별하지 않는다', () {
+    const unsure = ErrorResult(
+      reason: FailureReason.timeout,
+      message: '',
+      mayHaveApplied: true,
+    );
+    expect(
+      failureMessage(UserAction.deleteAccount, unsure),
+      '탈퇴됐는지 확인하지 못했어요. 다시 시도해 주세요',
+    );
+    expect(
+      failureMessage(UserAction.save, unsure),
+      '저장하지 못했어요. 응답이 늦어요. 잠시 후 다시 시도해 주세요',
+    );
+  });
+
   test('모든 실패 이유가 문구를 가진다', () {
     const reasons = {
       FailureReason.offline: '인터넷에 연결되어 있지 않아요',
