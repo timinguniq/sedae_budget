@@ -40,6 +40,7 @@ void main() {
       'date': '2026-09-05T15:00:00.000Z',
       'type': 'income',
       'memo': null,
+      // 서버는 보내지만 앱은 읽지 않는다.
       'createdAt': '2026-09-06T01:02:03.000Z',
       'updatedAt': '2026-09-06T01:02:04.000Z',
     }).toEntity();
@@ -48,10 +49,6 @@ void main() {
     expect(tx.memo, isNull);
     expect(tx.date.isUtc, isFalse);
     expect(tx.date.toUtc(), DateTime.utc(2026, 9, 5, 15));
-    expect(tx.createdAt.isUtc, isFalse);
-    expect(tx.createdAt.toUtc(), DateTime.utc(2026, 9, 6, 1, 2, 3));
-    expect(tx.updatedAt.isUtc, isFalse);
-    expect(tx.updatedAt.toUtc(), DateTime.utc(2026, 9, 6, 1, 2, 4));
     expect(tx.customCategoryId, isNull);
   });
 
@@ -95,8 +92,6 @@ void main() {
       'date': '2026-09-05T15:00:00.000Z',
       'type': type,
       'memo': null,
-      'createdAt': '2026-09-06T01:02:03.000Z',
-      'updatedAt': '2026-09-06T01:02:04.000Z',
     }).toEntity();
 
     test('지출의 모르는 분류는 기타로 읽는다(돈이 합계에서 빠지지 않는다)', () {

@@ -21,7 +21,6 @@ class InkButton extends StatelessWidget {
         disabledBackgroundColor: context.color.background.alternative,
         disabledForegroundColor: context.color.label.alternative,
         shadowColor: Palette.labelNormal.withValues(alpha: 0.2),
-        elevation: onPressed == null ? 0 : 6,
       ),
       onPressed: onPressed,
       child: Text(label),

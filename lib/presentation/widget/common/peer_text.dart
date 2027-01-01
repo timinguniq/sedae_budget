@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sedae_budget/entity/entity.dart';
+import 'package:sedae_budget/presentation/widget/common/percent_text.dart';
 import 'package:sedae_budget/presentation/widget/common/won_text.dart';
 import 'package:sedae_budget/theme/theme.dart';
 
@@ -42,8 +43,7 @@ extension PeerText on PeerComparison {
   };
 
   /// '+12%'·'−10%'·'0%'.
-  String get signedPercent =>
-      percent > 0 ? '+$percent%' : (percent < 0 ? '−${-percent}%' : '0%');
+  String get signedPercent => percent > 0 ? '+$percent%' : percent.percentText;
 
   /// 배율: '1.5배'·'2배'.
   String get ratioText {

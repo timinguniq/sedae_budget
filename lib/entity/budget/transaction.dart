@@ -19,12 +19,9 @@ abstract class Transaction with _$Transaction {
 
     /// 사용자가 만든 카테고리(CustomCategory) id. null이면 기본 분류 그대로.
     String? customCategoryId,
-    required DateTime createdAt, // 서버가 정함
-    required DateTime updatedAt, // 서버가 정함
   }) = _Transaction;
 
-  /// 새 거래. id는 클라이언트 UUID([id]를 주지 않으면 새로 만든다),
-  /// 타임스탬프는 서버 응답으로 대체되는 자리표시.
+  /// 새 거래. id는 클라이언트 UUID다([id]를 주지 않으면 새로 만든다).
   factory Transaction.create({
     String? id,
     required int amount,
@@ -33,18 +30,13 @@ abstract class Transaction with _$Transaction {
     required TransactionType type,
     String? memo,
     String? customCategoryId,
-  }) {
-    final now = DateTime.now();
-    return Transaction(
-      id: id ?? const Uuid().v4(),
-      amount: amount,
-      base: base,
-      date: date,
-      type: type,
-      memo: memo,
-      customCategoryId: customCategoryId,
-      createdAt: now,
-      updatedAt: now,
-    );
-  }
+  }) => Transaction(
+    id: id ?? const Uuid().v4(),
+    amount: amount,
+    base: base,
+    date: date,
+    type: type,
+    memo: memo,
+    customCategoryId: customCategoryId,
+  );
 }

@@ -155,6 +155,23 @@ void main() {
     expect(find.text('—'), findsOneWidget);
   });
 
+  // 금액은 유니코드 마이너스(−)인데 저축률만 하이픈(-)이었다.
+  testWidgets('번 것보다 많이 쓰면 내 저축률을 −로 보인다', (tester) async {
+    await _pumpCompare(
+      tester,
+      transactions: [
+        ..._spending(_thisMonth), // 지출 80만
+        Transaction.create(
+          amount: 500000,
+          base: BudgetCategory.etc,
+          date: _thisMonth,
+          type: TransactionType.income,
+        ),
+      ],
+    );
+    expect(find.text('−60%'), findsOneWidget);
+  });
+
   // 비교 화면은 또래 통계가 본질이라 실패하면 화면 전체가 안내로 바뀐다.
   testWidgets('또래 통계를 못 읽으면 안내와 다시 시도를 보여주고, 다시 시도하면 읽는다', (tester) async {
     await _pumpCompare(

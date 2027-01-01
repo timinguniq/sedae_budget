@@ -112,7 +112,7 @@ class ComparePage extends ConsumerWidget {
                 // 큰 쪽이 폭의 70%가 되도록 스케일(디자인 비율).
                 mineFraction: savingsBars.mine * 0.7,
                 peerFraction: savingsBars.peer * 0.7,
-                mineText: savings.mine == null ? '—' : '${savings.mine}%',
+                mineText: savings.mine?.percentText ?? '—',
                 peerText: '${savings.peer}%',
               ),
               const SizedBox(height: 18),

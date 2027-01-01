@@ -22,8 +22,6 @@ Transaction _saved({
   type: TransactionType.expense,
   memo: memo,
   customCategoryId: customCategoryId,
-  createdAt: DateTime(2026, 6, 5, 9),
-  updatedAt: DateTime(2026, 6, 5, 9),
 );
 
 void main() {
@@ -244,14 +242,13 @@ void main() {
       expect(d.base, BudgetCategory.groceries);
     });
 
-    test('같은 거래(id·생성 시각)를 고친 값으로 저장한다', () {
+    test('같은 거래(id)를 고친 값으로 저장한다', () {
       final original = _saved();
       final tx = TransactionDraft.edit(
         original,
         const CategoryCatalog(),
       ).withAmount(2500).toTransaction(const CategoryCatalog());
       expect(tx.id, original.id);
-      expect(tx.createdAt, original.createdAt);
       expect(tx.amount, 2500);
     });
 

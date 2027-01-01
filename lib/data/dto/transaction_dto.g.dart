@@ -15,8 +15,6 @@ TransactionDto _$TransactionDtoFromJson(Map<String, dynamic> json) =>
       type: $enumDecode(_$TransactionTypeEnumMap, json['type']),
       memo: json['memo'] as String?,
       customCategoryId: json['customCategoryId'] as String?,
-      createdAt: DateTime.parse(json['createdAt'] as String),
-      updatedAt: DateTime.parse(json['updatedAt'] as String),
     );
 
 const _$TransactionTypeEnumMap = {

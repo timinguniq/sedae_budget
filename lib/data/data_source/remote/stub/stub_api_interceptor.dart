@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:dio/dio.dart';
 import 'package:sedae_budget/data/data_source/local/stub_state_store.dart';
 import 'package:sedae_budget/data/data_source/remote/api_path.dart';
@@ -100,15 +98,12 @@ class StubApiInterceptor extends Interceptor {
     final provider = _authed(token);
     final userData = _state.of(provider.name); // 로그인한 사용자의 데이터만 본다
     if (m == 'POST' && p == ApiPath.logout) {
-      await _commitState(
-        () => _state.activeTokens.remove(token),
-        () => _state.activeTokens.add(token),
-      );
+      await _commit(() => _state.activeTokens.remove(token));
       return (204, null);
     }
     if (m == 'GET' && p == ApiPath.me) return (200, _user(provider));
     if (m == 'DELETE' && p == ApiPath.me) {
-      await _deleteAccount(provider, userData);
+      await _deleteAccount(provider);
       return (204, null);
     }
     if (p == ApiPath.profile) return _profile(userData, m, o.data);
@@ -154,30 +149,18 @@ class StubApiInterceptor extends Interceptor {
       throw _StubError(400, 'VALIDATION', 'provider가 잘못되었습니다.');
     }
     final token = '$_tokenPrefix${provider.name}.${const Uuid().v4()}';
-    await _commitState(
-      () => _state.activeTokens.add(token),
-      () => _state.activeTokens.remove(token),
-    );
+    await _commit(() => _state.activeTokens.add(token));
     return {'accessToken': token, 'user': _user(provider)};
   }
 
   /// [provider] 사용자의 데이터와, 모든 기기에서 받은 토큰을 지운다.
-  Future<void> _deleteAccount(
-    AuthProvider provider,
-    StubUserData userData,
-  ) async {
-    final tokens = _state.activeTokens
-        .where((t) => t.startsWith('$_tokenPrefix${provider.name}.'))
-        .toList();
-    await _commitState(
-      () => _state
-        ..remove(provider.name)
-        ..activeTokens.removeAll(tokens),
-      () => _state
-        ..restore(provider.name, userData)
-        ..activeTokens.addAll(tokens),
-    );
-  }
+  Future<void> _deleteAccount(AuthProvider provider) => _commit(
+    () => _state
+      ..remove(provider.name)
+      ..activeTokens.removeWhere(
+        (t) => t.startsWith('$_tokenPrefix${provider.name}.'),
+      ),
+  );
 
   /// 요청의 Bearer 토큰. 없으면 401.
   String _bearer(RequestOptions o) {
@@ -236,7 +219,6 @@ class StubApiInterceptor extends Interceptor {
           throw _StubError(400, 'VALIDATION', 'monthlyIncome은 0 이상 정수입니다.');
         }
         await _commit(
-          userData,
           () => userData.profile = {
             'ageGroup': b['ageGroup'],
             'monthlyIncome': income,
@@ -305,13 +287,13 @@ class StubApiInterceptor extends Interceptor {
           'createdAt': existing?['createdAt'] ?? now,
           'updatedAt': now,
         };
-        await _commit(userData, () => userData.transactions[id] = row);
+        await _commit(() => userData.transactions[id] = row);
         return (existing == null ? 201 : 200, Map<String, dynamic>.of(row));
       case 'DELETE':
         if (!userData.transactions.containsKey(id)) {
           throw _StubError(404, 'NOT_FOUND', '거래가 없습니다: $id');
         }
-        await _commit(userData, () => userData.transactions.remove(id));
+        await _commit(() => userData.transactions.remove(id));
         return (204, null);
     }
     throw _StubError(
@@ -369,7 +351,7 @@ class StubApiInterceptor extends Interceptor {
           'name': name,
           'baseCategoryId': baseId,
         };
-        await _commit(userData, () {
+        await _commit(() {
           userData.customCategories[id] = row;
           // 상위 분류를 바꾸면 이 카테고리로 기록한 거래도 새 분류로 옮긴다.
           for (final tx in userData.transactions.values) {
@@ -381,7 +363,7 @@ class StubApiInterceptor extends Interceptor {
         if (!userData.customCategories.containsKey(id)) {
           throw _StubError(404, 'NOT_FOUND', '카테고리가 없습니다: $id');
         }
-        await _commit(userData, () {
+        await _commit(() {
           userData.customCategories.remove(id);
           // 참조하던 거래는 상위 기본 분류로 되돌린다.
           for (final tx in userData.transactions.values) {
@@ -451,28 +433,14 @@ class StubApiInterceptor extends Interceptor {
     if (raw != null) _state.decode(raw);
   }
 
-  /// 사용자 데이터 밖의 상태(준 토큰, 탈퇴)를 [change]로 바꾸고 기기에 저장한다. 저장하지 못하면 [undo]하고 던진다.
-  Future<void> _commitState(
-    void Function() change,
-    void Function() undo,
-  ) async {
+  /// 상태를 [change]로 바꾸고 기기에 저장한다. 저장하지 못하면 바꾸기 전으로 되돌리고 던진다.
+  Future<void> _commit(void Function() change) async {
+    final before = _state.encode();
     change();
     try {
       await _store?.save(_state.encode());
     } catch (_) {
-      undo();
-      rethrow;
-    }
-  }
-
-  /// [userData]를 [change]로 바꾸고 기기에 저장한다. 저장하지 못하면 바꾸기 전으로 되돌리고 던진다.
-  Future<void> _commit(StubUserData userData, void Function() change) async {
-    final before = jsonEncode(userData.toJson());
-    change();
-    try {
-      await _store?.save(_state.encode());
-    } catch (_) {
-      userData.loadFrom(jsonDecode(before) as Map<String, dynamic>);
+      _state.decode(before);
       rethrow;
     }
   }

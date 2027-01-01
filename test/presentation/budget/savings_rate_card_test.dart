@@ -46,9 +46,14 @@ void main() {
       ),
     );
     await t.pump();
-    expect(find.text('8월 저축률 -20%'), findsOneWidget);
-    expect(find.text('-20%'), findsOneWidget); // 도넛 중앙
+    expect(find.text('8월 저축률 −20%'), findsOneWidget);
+    expect(find.text('−20%'), findsOneWidget); // 도넛 중앙
     final donut = t.widget<CategoryDonut>(find.byType(CategoryDonut));
     expect(donut.values, [0, 100]);
+  });
+
+  testWidgets('번 만큼 쓰면 0%다', (t) async {
+    await t.pumpPart(const SavingsRateCard(label: '8월', rate: 0, peer: null));
+    expect(find.text('8월 저축률 0%'), findsOneWidget);
   });
 }

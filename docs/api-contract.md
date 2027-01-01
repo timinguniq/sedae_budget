@@ -101,7 +101,7 @@
 ```
 
 - `id`는 클라이언트가 정한다(UUID). 같은 id로 다시 보내면 갱신이라, 저장을 몇 번 시도해도 거래는 하나다.
-- `createdAt`·`updatedAt`은 서버가 정한다. 갱신해도 `createdAt`은 그대로다.
+- `createdAt`·`updatedAt`은 서버가 정한다. 갱신해도 `createdAt`은 그대로다. 앱은 둘 다 읽지 않는다.
 - 바디 규칙(어기면 400 `VALIDATION`, 저장하지 않는다):
   - `amount`: 1 이상 정수.
   - `type`: `expense` 또는 `income`.
