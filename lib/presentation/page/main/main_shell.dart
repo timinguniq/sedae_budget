@@ -15,7 +15,7 @@ class MainShell extends StatelessWidget {
           i,
           initialLocation: i == navigationShell.currentIndex,
         ),
-        onFabTap: () => context.push(RoutePath.transactionEdit.path),
+        onFabTap: context.openNewTransaction,
       ),
       child: navigationShell,
     );

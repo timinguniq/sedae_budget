@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:sedae_budget/entity/entity.dart';
 import 'package:sedae_budget/presentation/page/onboarding/profile.view_model.dart';
 import 'package:sedae_budget/presentation/page/setting/profile_edit.page.dart';
 import 'package:sedae_budget/presentation/presentation.dart';
-import 'package:sedae_budget/theme/theme.dart';
 
 import '../../helper/fakes.dart';
 
@@ -15,36 +13,14 @@ const _saved = UserProfile(ageGroup: AgeGroup.thirties, monthlyIncome: 3000000);
 const _failed = '저장하지 못했어요. 인터넷에 연결되어 있지 않아요';
 final _saveButton = find.byKey(const Key('save-button'));
 
-/// 설정 화면을 띄우고 프로필 카드를 눌러 프로필 수정 화면을 연다.
+/// 앱을 켜 설정으로 간 뒤 프로필 카드를 눌러 프로필 수정 화면을 연다.
 Future<ProviderContainer> _openFromSettings(
   WidgetTester t,
   StubServer server,
 ) async {
-  t.view.physicalSize = const Size(390, 844);
-  t.view.devicePixelRatio = 1.0;
-  addTearDown(t.view.reset);
-  final container = fakeContainer(
-    server: server,
-    themeModeStore: await fakeThemeModeStore(),
-  );
-  final router = GoRouter(
-    routes: [
-      GoRoute(path: '/', builder: (_, _) => const SettingPage()),
-      GoRoute(
-        path: RoutePath.profileEdit.path,
-        builder: (_, _) => const ProfileEditPage(),
-      ),
-    ],
-  );
-  await t.pumpWidget(
-    fakeScope(
-      container,
-      MaterialApp.router(
-        routerConfig: router,
-        theme: materialTheme(LightTheme()),
-      ),
-    ),
-  );
+  final container = await fakeAppContainer(server: server);
+  await t.bootApp(container);
+  t.element(find.byType(MainShell)).openSetting();
   await t.settle();
   await t.tap(find.byType(ProfileCard));
   await t.settle();

@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:sedae_budget/entity/entity.dart';
 import 'package:sedae_budget/presentation/page/login/widget/apple_logo.dart';
 import 'package:sedae_budget/presentation/page/login/widget/social_login_button.dart';
-import 'package:sedae_budget/theme/theme.dart';
 
+import '../../helper/app_tester.dart';
 import '../../helper/fake_platform_views.dart';
 
 void main() {
@@ -13,20 +14,16 @@ void main() {
     t,
   ) async {
     AuthProvider? tapped;
-    await t.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: Column(
-            children: [
-              for (final p in [
-                AuthProvider.kakao,
-                AuthProvider.naver,
-                AuthProvider.google,
-              ])
-                SocialLoginButton(provider: p, onTap: () => tapped = p),
-            ],
-          ),
-        ),
+    await t.pumpPart(
+      Column(
+        children: [
+          for (final p in [
+            AuthProvider.kakao,
+            AuthProvider.naver,
+            AuthProvider.google,
+          ])
+            SocialLoginButton(provider: p, onTap: () => tapped = p),
+        ],
       ),
     );
     await t.pump();
@@ -45,21 +42,11 @@ void main() {
   group('Apple', () {
     const iOS = TargetPlatformVariant({TargetPlatform.iOS});
 
-    Widget app(Brightness brightness, {VoidCallback? onTap}) => MaterialApp(
-      theme: materialTheme(
-        brightness == Brightness.dark ? DarkTheme() : LightTheme(),
-      ),
-      home: Scaffold(
-        body: Column(
-          children: [
-            SocialLoginButton(provider: AuthProvider.kakao, onTap: () {}),
-            SocialLoginButton(
-              provider: AuthProvider.apple,
-              onTap: onTap ?? () {},
-            ),
-          ],
-        ),
-      ),
+    Widget buttons({VoidCallback? onTap}) => Column(
+      children: [
+        SocialLoginButton(provider: AuthProvider.kakao, onTap: () {}),
+        SocialLoginButton(provider: AuthProvider.apple, onTap: onTap ?? () {}),
+      ],
     );
 
     Color buttonColor(WidgetTester t) => t
@@ -78,7 +65,7 @@ void main() {
 
     testWidgets('로고 자리와 글자 모양이 위의 카카오 버튼과 같다', (t) async {
       FakePlatformViews.install();
-      await t.pumpWidget(app(Brightness.light));
+      await t.pumpPart(buttons());
       await t.pump();
 
       final logo = t.getRect(find.byType(AppleLogo));
@@ -102,12 +89,21 @@ void main() {
     testWidgets('테마가 바뀌면 버튼·글자·로고 색이 함께 뒤집힌다', (t) async {
       final views = FakePlatformViews.install();
 
-      await t.pumpWidget(app(Brightness.light));
+      // 쓰는 중에 테마만 바뀐다. 화면은 새로 열지 않는다.
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => Scaffold(body: buttons()),
+          ),
+        ],
+      );
+      await t.pumpRouter(router);
       await t.pump();
       expect(buttonColor(t), Colors.black);
       expect(titleColor(t), Colors.white);
 
-      await t.pumpWidget(app(Brightness.dark));
+      await t.pumpRouter(router, dark: true);
       await t.pumpAndSettle();
       expect(buttonColor(t), Colors.white);
       expect(titleColor(t), Colors.black);
@@ -122,7 +118,7 @@ void main() {
     testWidgets('로고를 눌러도 onTap을 부른다', (t) async {
       FakePlatformViews.install();
       var taps = 0;
-      await t.pumpWidget(app(Brightness.light, onTap: () => taps++));
+      await t.pumpPart(buttons(onTap: () => taps++));
       await t.pump();
 
       await t.tapAt(t.getCenter(find.byType(AppleLogo)));
@@ -136,16 +132,12 @@ void main() {
   testWidgets('스크린 리더에는 저마다 버튼 하나로 읽힌다', (t) async {
     FakePlatformViews.install();
     final semantics = t.ensureSemantics();
-    await t.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: Column(
-            children: [
-              for (final p in AuthProvider.values)
-                SocialLoginButton(provider: p, onTap: () {}),
-            ],
-          ),
-        ),
+    await t.pumpPart(
+      Column(
+        children: [
+          for (final p in AuthProvider.values)
+            SocialLoginButton(provider: p, onTap: () {}),
+        ],
       ),
     );
     await t.pump();

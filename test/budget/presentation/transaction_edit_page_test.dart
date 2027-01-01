@@ -7,7 +7,6 @@ import 'package:sedae_budget/presentation/page/budget/ledger.view_model.dart';
 import 'package:sedae_budget/presentation/page/budget/transaction_edit.page.dart';
 import 'package:sedae_budget/presentation/page/budget/transaction_list.page.dart';
 import 'package:sedae_budget/presentation/page/budget/widget/category_edit_sheet.dart';
-import 'package:sedae_budget/presentation/route/custom_route.dart';
 
 import '../../helper/fakes.dart';
 
@@ -39,13 +38,8 @@ void main() {
     void Function(ServerFaults faults)? faults,
     Transaction? existing,
     bool lastMonth = false,
-    Size size = const Size(390, 844),
+    Size size = phoneSize,
   }) async {
-    tester.view.physicalSize = size;
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
     final server = await tester.seedServer(categories: customs);
     faults?.call(server.faults);
     final container = fakeContainer(server: server);
@@ -63,9 +57,7 @@ void main() {
         ),
       ],
     );
-    await tester.pumpWidget(
-      fakeScope(container, MaterialApp.router(routerConfig: router)),
-    );
+    await tester.pumpRouter(router, container: container, size: size);
     await tester.pump();
     router.push('/edit');
     await tester.settle();
@@ -175,23 +167,11 @@ void main() {
 
   // 이전에는 닫히는 애니메이션 중에 온 저장 응답이 화면을 한 번 더 닫아, 내역 탭에서 홈으로 튀었다.
   testWidgets('저장 중에 ✕로 닫는 도중 응답이 와도 연 화면(내역 탭)에 머문다', (tester) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
     final server = await tester.seedServer(profile: noIncomeProfile);
-    final container = fakeContainer(
-      server: server,
-      launchInterstitial: await fakeLaunchInterstitial(FakeAdService()),
-    );
-    final router = container.read(routerProvider);
-    await tester.pumpWidget(
-      fakeScope(container, MaterialApp.router(routerConfig: router)),
-    );
-    await tester.pump(const Duration(milliseconds: 2100)); // 스플래시 타이머를 끝낸다
+    await tester.bootApp(await fakeAppContainer(server: server));
+    await tester.tap(find.text('내역'));
     await tester.settle();
-    router.go(RoutePath.history.path);
-    await tester.settle();
-    router.push(RoutePath.transactionEdit.path);
+    await tester.tap(find.byIcon(Icons.add));
     await tester.settle();
 
     final reply = server.faults.hold('PUT', '/v1/transactions');
@@ -402,6 +382,32 @@ void main() {
       ),
     )).unwrap();
     expect(saved.single.amount, 1000);
+  });
+
+  testWidgets('날짜 창에서 고른 날짜로 저장한다', (tester) async {
+    final server = await pumpEditPage(tester, lastMonth: true);
+    await tester.tap(find.byIcon(Icons.calendar_today_outlined));
+    await tester.pumpAndSettle();
+    final first = tester
+        .widget<DatePickerDialog>(find.byType(DatePickerDialog))
+        .initialDate!;
+    final day = first.day == 15 ? 16 : 15;
+    await tester.tap(find.text('$day'));
+    await tester.tap(find.text('확인'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('1'));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('save-button')));
+    await tester.settle();
+
+    final month = YearMonth.of(first);
+    final saved = (await tester.untilDone(
+      server.transactions.getRange(month.start, month.end),
+    )).unwrap();
+    expect(
+      DateUtils.dateOnly(saved.single.date),
+      DateTime(first.year, first.month, day),
+    );
   });
 
   // 이전에는 2100년까지 고를 수 있었는데, 보고 있는 달은 이번 달보다 뒤로 가지 않아

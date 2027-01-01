@@ -47,13 +47,8 @@ Future<ProviderContainer> _pump(
   void Function(ServerFaults faults)? faults,
   bool thisMonth = false,
   AdService? ads,
-  Size size = const Size(390, 844),
+  Size size = phoneSize,
 }) async {
-  tester.view.physicalSize = size;
-  tester.view.devicePixelRatio = 1.0;
-  addTearDown(tester.view.resetPhysicalSize);
-  addTearDown(tester.view.resetDevicePixelRatio);
-
   final server = await tester.seedServer(
     profile: noIncomeProfile,
     categories: customs,
@@ -63,8 +58,10 @@ Future<ProviderContainer> _pump(
   // [ads]가 없으면 하루 끝 배너는 fakeContainer의 기본 광고(배너 없음)를 쓴다.
   final container = fakeContainer(server: server, adService: ads);
   if (!thisMonth) container.read(selectedMonthProvider.notifier).prev();
-  await tester.pumpWidget(
-    fakeScope(container, const MaterialApp(home: TransactionListPage())),
+  await tester.pumpPage(
+    const TransactionListPage(),
+    container: container,
+    size: size,
   );
   await tester.settle();
   return container;

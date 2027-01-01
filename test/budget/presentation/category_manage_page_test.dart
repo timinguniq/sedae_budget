@@ -22,13 +22,8 @@ Future<StubServer> pumpPage(
   bool editing = false,
   List<CustomCategory> customs = const [_pet],
   List<Transaction> month = const [],
-  ThemeData? theme,
+  bool dark = false,
 }) async {
-  tester.view.physicalSize = const Size(390, 1400);
-  tester.view.devicePixelRatio = 1.0;
-  addTearDown(tester.view.resetPhysicalSize);
-  addTearDown(tester.view.resetDevicePixelRatio);
-
   final server = await tester.seedServer(
     categories: customs,
     transactions: month,
@@ -48,11 +43,11 @@ Future<StubServer> pumpPage(
       ),
     ],
   );
-  await tester.pumpWidget(
-    fakeScope(
-      container,
-      MaterialApp.router(theme: theme, routerConfig: router),
-    ),
+  await tester.pumpRouter(
+    router,
+    container: container,
+    size: const Size(390, 1400),
+    dark: dark,
   );
   await tester.pump();
   router.push('/manage');
@@ -381,7 +376,7 @@ void main() {
   testWidgets('다크 모드에서 안내 카드 배경은 라이트용 잉크색이 아니라 sunken surface다', (
     tester,
   ) async {
-    await pumpPage(tester, theme: ThemeData(brightness: Brightness.dark));
+    await pumpPage(tester, dark: true);
     final card = tester.widget<Container>(
       find
           .ancestor(
@@ -395,11 +390,7 @@ void main() {
 
   // 이전에는 설명이 검정 80% 고정이라 다크 대화상자 배경 위에서 읽히지 않았다.
   testWidgets('다크 모드에서 삭제 확인창의 설명·버튼은 다크 토큰 색이다', (tester) async {
-    await pumpPage(
-      tester,
-      editing: true,
-      theme: ThemeData(brightness: Brightness.dark),
-    );
+    await pumpPage(tester, editing: true, dark: true);
     await tester.tap(find.byKey(const Key('category-delete-c1')));
     await tester.settle();
 

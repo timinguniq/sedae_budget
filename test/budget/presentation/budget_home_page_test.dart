@@ -242,12 +242,10 @@ void main() {
 }
 
 Future<void> _pumpHome(WidgetTester tester, ProviderContainer container) async {
-  tester.view.physicalSize = const Size(390, 1400);
-  tester.view.devicePixelRatio = 1.0;
-  addTearDown(tester.view.resetPhysicalSize);
-  addTearDown(tester.view.resetDevicePixelRatio);
-  await tester.pumpWidget(
-    fakeScope(container, const MaterialApp(home: BudgetHomePage())),
+  await tester.pumpPage(
+    const BudgetHomePage(),
+    container: container,
+    size: const Size(390, 1400),
   );
   await tester.settle();
 }

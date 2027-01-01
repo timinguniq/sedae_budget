@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:sedae_budget/data/data.dart';
@@ -260,10 +259,6 @@ Future<void> _pumpReport(
   void Function(ServerFaults faults)? faults,
   bool lastMonth = false,
 }) async {
-  tester.view.physicalSize = const Size(390, 844);
-  tester.view.devicePixelRatio = 1.0;
-  addTearDown(tester.view.resetPhysicalSize);
-  addTearDown(tester.view.resetDevicePixelRatio);
   final server = await tester.seedServer(
     profile: profile ?? noIncomeProfile,
     transactions: transactions ?? _ledger(),
@@ -272,11 +267,6 @@ Future<void> _pumpReport(
   faults?.call(server.faults);
   final container = fakeContainer(server: server);
   if (lastMonth) container.read(selectedMonthProvider.notifier).prev();
-  await tester.pumpWidget(
-    fakeScope(
-      container,
-      MaterialApp(theme: materialTheme(LightTheme()), home: const ReportPage()),
-    ),
-  );
+  await tester.pumpPage(const ReportPage(), container: container);
   await tester.settle();
 }

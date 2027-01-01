@@ -7,6 +7,8 @@ import 'package:sedae_budget/presentation/page/budget/widget/summary_hero_card.d
 import 'package:sedae_budget/presentation/widget/common/peer_text.dart';
 import 'package:sedae_budget/theme/theme.dart';
 
+import '../../helper/app_tester.dart';
+
 /// 또래 월평균 [avg]와 견준 히어로 pill.
 PeerPill? _peer(int expense, {int avg = 2000000}) {
   final total = PeerComparison.of(mine: expense, peer: avg);
@@ -19,17 +21,10 @@ PeerPill? _peer(int expense, {int avg = 2000000}) {
   ).heroPill;
 }
 
-Widget _wrap(Widget child) => MaterialApp(
-  home: Scaffold(body: child),
-  theme: materialTheme(LightTheme()),
-);
-
 void main() {
   testWidgets('hero pill shows peer comparison', (t) async {
-    await t.pumpWidget(
-      _wrap(
-        SummaryHeroCard(label: '이번 달', expense: 1800000, peer: _peer(1800000)),
-      ),
+    await t.pumpPart(
+      SummaryHeroCard(label: '이번 달', expense: 1800000, peer: _peer(1800000)),
     );
     await t.pump();
     expect(find.text('또래 평균보다 10% 덜 썼어요'), findsOneWidget);
@@ -37,10 +32,8 @@ void main() {
   });
 
   testWidgets('hero pill shows ▲ when over peer', (t) async {
-    await t.pumpWidget(
-      _wrap(
-        SummaryHeroCard(label: '이번 달', expense: 2220000, peer: _peer(2220000)),
-      ),
+    await t.pumpPart(
+      SummaryHeroCard(label: '이번 달', expense: 2220000, peer: _peer(2220000)),
     );
     await t.pump();
     expect(find.text('또래 평균보다 11% 더 썼어요'), findsOneWidget);
@@ -48,13 +41,11 @@ void main() {
   });
 
   testWidgets('또래 평균이 없으면 집계 중이라고 보인다', (t) async {
-    await t.pumpWidget(
-      _wrap(
-        SummaryHeroCard(
-          label: '이번 달',
-          expense: 1800000,
-          peer: _peer(1800000, avg: 0),
-        ),
+    await t.pumpPart(
+      SummaryHeroCard(
+        label: '이번 달',
+        expense: 1800000,
+        peer: _peer(1800000, avg: 0),
       ),
     );
     await t.pump();
@@ -63,13 +54,11 @@ void main() {
   });
 
   testWidgets('빈 달이면 비교 대신 내역을 추가하라고 보인다', (t) async {
-    await t.pumpWidget(
-      _wrap(
-        SummaryHeroCard(
-          label: '이번 달',
-          expense: 0,
-          peer: const PeerEmptyMonth().heroPill,
-        ),
+    await t.pumpPart(
+      SummaryHeroCard(
+        label: '이번 달',
+        expense: 0,
+        peer: const PeerEmptyMonth().heroPill,
       ),
     );
     await t.pump();
@@ -86,13 +75,11 @@ void main() {
       balance: -11906773,
     );
     final line = find.textContaining('소득');
-    await t.pumpWidget(_wrap(const Center(child: card)));
+    await t.pumpPart(const Center(child: card));
     await t.pump();
     expect(t.getRect(line).size, t.getSize(line));
 
-    t.view.physicalSize = const Size(320, 568);
-    t.view.devicePixelRatio = 1;
-    addTearDown(t.view.reset);
+    t.useScreen(const Size(320, 568));
     await t.pump();
     final mascot = find.byType(MascotDongle); // 기울어져 있어 중심에서 반지름을 뺀다
     final mascotLeft = t.getCenter(mascot).dx - t.getSize(mascot).width / 2;
@@ -106,7 +93,7 @@ void main() {
   ) async {
     final stats = StubPeerData.forGroup(AgeGroup.thirties);
     final rank = stats.rankOf(2600000)!;
-    await t.pumpWidget(_wrap(PeerRankCard(rank: rank)));
+    await t.pumpPart(PeerRankCard(rank: rank));
     await t.pump();
     expect(find.textContaining('등'), findsOneWidget);
     expect(find.text('많이 쓰는 쪽 ${rank.topPercent}%'), findsOneWidget);
@@ -119,18 +106,13 @@ void main() {
 
   // '많이 쓰는 쪽 N%'가 '상위 N%'보다 길어 좁은 화면에서 순위 줄이 넘쳤다(넘침은 테스트 실패로 잡힌다).
   testWidgets('rank card fits a narrow phone', (t) async {
-    t.view.physicalSize = const Size(320, 640);
-    t.view.devicePixelRatio = 1.0;
-    addTearDown(t.view.resetPhysicalSize);
-    addTearDown(t.view.resetDevicePixelRatio);
     final stats = StubPeerData.forGroup(AgeGroup.thirties);
-    await t.pumpWidget(
-      _wrap(
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: PeerRankCard(rank: stats.rankOf(2600000)!),
-        ),
+    await t.pumpPart(
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: PeerRankCard(rank: stats.rankOf(2600000)!),
       ),
+      size: const Size(320, 640),
     );
     await t.pump();
     expect(find.textContaining('많이 쓰는 쪽'), findsOneWidget);

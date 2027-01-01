@@ -1,13 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sedae_budget/presentation/presentation.dart';
 
-Widget _wrap(Widget child) => MaterialApp(home: Scaffold(body: child));
+import '../../helper/app_tester.dart';
 
 void main() {
   testWidgets('BudgetBottomNav renders', (tester) async {
-    await tester.pumpWidget(
-      _wrap(BudgetBottomNav(currentIndex: 0, onTap: (_) {}, onFabTap: () {})),
+    await tester.pumpPart(
+      BudgetBottomNav(currentIndex: 0, onTap: (_) {}, onFabTap: () {}),
     );
     expect(find.byType(BudgetBottomNav), findsOneWidget);
   });

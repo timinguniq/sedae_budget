@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:sedae_budget/entity/entity.dart';
 import 'package:sedae_budget/presentation/page/budget/transaction_feed.dart';
 import 'package:sedae_budget/presentation/page/budget/widget/day_ad_banner.dart';
@@ -137,10 +136,8 @@ class _TransactionListPageState extends ConsumerState<TransactionListPage> {
                                 TransactionTile(
                                   tx: transaction,
                                   label: m.labelOf(transaction),
-                                  onTap: () => context.push(
-                                    RoutePath.transactionEdit.path,
-                                    extra: transaction,
-                                  ),
+                                  onTap: () =>
+                                      context.openTransaction(transaction),
                                   overPeer: o.overPeer(transaction),
                                 ),
                             },

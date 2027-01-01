@@ -1,47 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
 import 'package:sedae_budget/entity/entity.dart';
-import 'package:sedae_budget/presentation/page/onboarding/onboarding_flow.page.dart';
+import 'package:sedae_budget/presentation/page/main/main_shell.dart';
 import 'package:sedae_budget/presentation/widget/common/age_group_picker.dart';
-import 'package:sedae_budget/theme/theme.dart';
 
 import '../../helper/fakes.dart';
 
 void main() {
-  /// 온보딩을 띄우고 소득 단계까지 진행한다.
-  Future<void> pumpToIncomeStep(
-    WidgetTester t,
-    ProviderContainer container,
-  ) async {
-    t.view.physicalSize = const Size(390, 844);
-    t.view.devicePixelRatio = 1.0;
-    addTearDown(t.view.reset);
-
-    final router = GoRouter(
-      initialLocation: '/onboarding',
-      routes: [
-        GoRoute(
-          path: '/onboarding',
-          builder: (_, _) => const OnboardingFlowPage(),
-        ),
-        GoRoute(
-          path: '/budget',
-          builder: (_, _) => const Scaffold(body: Text('HOME')),
-        ),
-      ],
-    );
-    await t.pumpWidget(
-      fakeScope(
-        container,
-        MaterialApp.router(
-          routerConfig: router,
-          theme: materialTheme(LightTheme()),
-        ),
-      ),
-    );
-    await t.pump();
+  /// 프로필이 없는 사용자의 [server]로 앱을 켜 온보딩의 소득 단계까지 진행한다.
+  Future<void> bootToIncomeStep(WidgetTester t, StubServer server) async {
+    await t.bootApp(await fakeAppContainer(server: server));
     await t.tap(find.text('20대'));
     await t.pump();
     await t.tap(find.text('다음'));
@@ -54,12 +22,12 @@ void main() {
   testWidgets('프로필 저장이 실패하면 홈으로 가지 않고 이유를 보여준다', (t) async {
     final server = await t.seedServer();
     server.faults.fail('PUT', '/v1/me/profile');
-    await pumpToIncomeStep(t, fakeContainer(server: server));
+    await bootToIncomeStep(t, server);
 
     await t.tap(find.text('시작하기'));
     await t.settle(); // 저장 실패 → SnackBar 등장
 
-    expect(find.text('HOME'), findsNothing);
+    expect(find.byType(MainShell), findsNothing);
     expect(find.text('저장하지 못했어요. 인터넷에 연결되어 있지 않아요'), findsOneWidget);
   });
 
@@ -67,7 +35,7 @@ void main() {
   testWidgets('저장 응답을 기다리는 동안 다시 눌러도 한 번만 보낸다', (t) async {
     final server = await t.seedServer();
     final reply = server.faults.hold('PUT', '/v1/me/profile');
-    await pumpToIncomeStep(t, fakeContainer(server: server));
+    await bootToIncomeStep(t, server);
     final start = find.widgetWithText(FilledButton, '시작하기');
 
     await t.tap(start);
@@ -85,7 +53,7 @@ void main() {
   testWidgets('다시 그리기 전에 두 번 눌려도 한 번만 보낸다', (t) async {
     final server = await t.seedServer();
     final reply = server.faults.hold('PUT', '/v1/me/profile');
-    await pumpToIncomeStep(t, fakeContainer(server: server));
+    await bootToIncomeStep(t, server);
     final start = find.widgetWithText(FilledButton, '시작하기');
 
     await t.tap(start);
@@ -109,7 +77,7 @@ void main() {
 
   // 이전에는 소득 단계에서 나이대를 다시 고를 방법이 없었다.
   testWidgets('소득 단계의 ‹를 누르면 고른 나이대를 둔 채 나이대 단계로 돌아간다', (t) async {
-    await pumpToIncomeStep(t, fakeContainer());
+    await bootToIncomeStep(t, await t.seedServer());
 
     await t.tap(find.byIcon(Icons.chevron_left));
     await t.pumpAndSettle();
@@ -120,7 +88,7 @@ void main() {
 
   // 이전에는 Android 뒤로 가기가 소득 단계에서도 앱을 나갔다.
   testWidgets('시스템 뒤로 가기는 소득 단계에서 나이대 단계로, 나이대 단계에서는 앱 밖으로 간다', (t) async {
-    await pumpToIncomeStep(t, fakeContainer());
+    await bootToIncomeStep(t, await t.seedServer());
 
     expect(await t.binding.handlePopRoute(), isTrue);
     await t.pumpAndSettle();
@@ -133,7 +101,7 @@ void main() {
   testWidgets('저장 응답을 기다리는 동안은 나이대 단계로 돌아가지 않는다', (t) async {
     final server = await t.seedServer();
     final reply = server.faults.hold('PUT', '/v1/me/profile');
-    await pumpToIncomeStep(t, fakeContainer(server: server));
+    await bootToIncomeStep(t, server);
     await t.tap(find.text('시작하기'));
     await t.pump();
 
@@ -148,33 +116,7 @@ void main() {
   });
 
   testWidgets('age select enables 다음, income step shows 시작하기', (t) async {
-    t.view.physicalSize = const Size(390, 844);
-    t.view.devicePixelRatio = 1.0;
-    addTearDown(t.view.reset);
-
-    final router = GoRouter(
-      initialLocation: '/onboarding',
-      routes: [
-        GoRoute(
-          path: '/onboarding',
-          builder: (_, _) => const OnboardingFlowPage(),
-        ),
-        GoRoute(
-          path: '/budget',
-          builder: (_, _) => const Scaffold(body: Text('HOME')),
-        ),
-      ],
-    );
-    await t.pumpWidget(
-      fakeScope(
-        fakeContainer(),
-        MaterialApp.router(
-          routerConfig: router,
-          theme: materialTheme(LightTheme()),
-        ),
-      ),
-    );
-    await t.pump();
+    await t.bootApp(await fakeAppContainer(server: await t.seedServer()));
 
     expect(find.text('다음'), findsOneWidget);
     await t.tap(find.text('20대'));

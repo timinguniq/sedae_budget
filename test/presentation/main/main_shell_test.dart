@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sedae_budget/presentation/presentation.dart';
 
+import '../../helper/app_tester.dart';
+
 void main() {
   testWidgets('bottom nav switches branch', (tester) async {
     final router = GoRouter(
@@ -35,7 +37,7 @@ void main() {
         ),
       ],
     );
-    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpRouter(router);
     await tester.pump();
     expect(find.text('BRANCH_A'), findsOneWidget);
     await tester.tap(find.text('비교'));

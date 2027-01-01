@@ -1,12 +1,11 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sedae_budget/presentation/presentation.dart';
 
-Widget _wrap(Widget child) => MaterialApp(home: Scaffold(body: child));
+import '../../helper/app_tester.dart';
 
 void main() {
   testWidgets('SettingsTile renders', (tester) async {
-    await tester.pumpWidget(_wrap(const SettingsTile(label: '버전')));
+    await tester.pumpPart(const SettingsTile(label: '버전'));
     expect(find.byType(SettingsTile), findsOneWidget);
     expect(find.text('›'), findsNothing); // 탭 없으면 chevron 없음
   });
@@ -15,10 +14,8 @@ void main() {
     tester,
   ) async {
     var taps = 0;
-    await tester.pumpWidget(
-      _wrap(
-        SettingsTile(label: '카테고리 관리', value: '기본 12', onTap: () => taps++),
-      ),
+    await tester.pumpPart(
+      SettingsTile(label: '카테고리 관리', value: '기본 12', onTap: () => taps++),
     );
     expect(find.text('기본 12'), findsOneWidget);
     expect(find.text('›'), findsOneWidget);

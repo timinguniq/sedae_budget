@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:sedae_budget/presentation/page/login/login.view_model.dart';
 import 'package:sedae_budget/presentation/page/onboarding/profile.view_model.dart';
 import 'package:sedae_budget/presentation/presentation.dart';
@@ -20,7 +19,7 @@ class ProfileCard extends ConsumerWidget {
     final subtitle = ageGroup?.label ?? '${user.provider.label} 로그인';
     return SurfaceCard(
       padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 15),
-      onTap: () => context.push(RoutePath.profileEdit.path),
+      onTap: context.openProfileEdit,
       child: Row(
         children: [
           const MascotDongle(size: 46),

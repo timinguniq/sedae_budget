@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:sedae_budget/entity/entity.dart';
 import 'package:sedae_budget/presentation/page/budget/widget/category_row.dart';
 import 'package:sedae_budget/presentation/presentation.dart';
@@ -142,10 +141,8 @@ class _CategoryAnalysisPageState extends ConsumerState<CategoryAnalysisPage> {
                         const Spacer(),
                         GestureDetector(
                           key: const Key('category-manage-link'),
-                          onTap: () => context.push(
-                            RoutePath.categoryManage.path,
-                            extra: true,
-                          ),
+                          onTap: () =>
+                              context.openCategoryManage(editing: true),
                           child: Text(
                             '편집',
                             style: context.typo.caption2W600.copyWith(

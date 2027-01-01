@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:sedae_budget/core/ads/index.dart';
-import 'package:sedae_budget/core/local_storage/theme_mode_store.dart';
 import 'package:sedae_budget/main.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helper/fakes.dart';
 
@@ -13,16 +11,11 @@ void main() {
 
   // 이전에는 시스템 모드로 먼저 그린 뒤 저장된 모드를 비동기로 읽어, 시작하는 순간 다른 테마가 비쳤다.
   testWidgets('저장된 테마 모드로 첫 화면부터 그린다', (t) async {
-    SharedPreferences.setMockInitialValues({'theme_mode': 'dark'});
-    final prefs = await SharedPreferences.getInstance();
-    final ads = FakeAdService();
-    final container = fakeContainer(
-      adService: ads,
-      themeModeStore: ThemeModeStore(prefs),
-      launchInterstitial: LaunchInterstitial(prefs, ads),
-    );
+    final container = await fakeAppContainer(themeMode: ThemeMode.dark);
 
-    await t.pumpWidget(fakeScope(container, const MyApp()));
+    await t.pumpWidget(
+      UncontrolledProviderScope(container: container, child: const MyApp()),
+    );
 
     expect(
       t.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,

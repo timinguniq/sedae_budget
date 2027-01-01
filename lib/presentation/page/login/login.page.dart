@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:sedae_budget/entity/entity.dart';
 import 'package:sedae_budget/presentation/page/legal/legal_content.dart';
 import 'package:sedae_budget/presentation/page/login/login.view_model.dart';
@@ -111,7 +110,7 @@ class _TermsNoticeState extends State<_TermsNotice> {
   late final _openPrivacy = TapGestureRecognizer()
     ..onTap = () => _open(LegalTab.privacy);
 
-  void _open(LegalTab tab) => context.push(RoutePath.terms.path, extra: tab);
+  void _open(LegalTab tab) => context.openLegal(tab);
 
   @override
   void dispose() {

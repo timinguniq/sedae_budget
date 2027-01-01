@@ -5,6 +5,8 @@ import 'package:sedae_budget/entity/entity.dart';
 import 'package:sedae_budget/presentation/page/initial/app_status_dialog.dart';
 import 'package:sedae_budget/theme/theme.dart';
 
+import '../../helper/app_tester.dart';
+
 const _version = AppVersion(
   releaseVersion: 20,
   minimumAvailableVersion: 15,
@@ -24,7 +26,11 @@ class _Harness {
   bool? result;
   final log = <String>[];
 
-  Future<void> open(WidgetTester t, AppStatus status, {AppTheme? theme}) async {
+  Future<void> open(
+    WidgetTester t,
+    AppStatus status, {
+    bool dark = false,
+  }) async {
     final router = GoRouter(
       routes: [
         GoRoute(
@@ -50,12 +56,7 @@ class _Harness {
         ),
       ],
     );
-    await t.pumpWidget(
-      MaterialApp.router(
-        routerConfig: router,
-        theme: materialTheme(theme ?? LightTheme()),
-      ),
-    );
+    await t.pumpRouter(router, dark: dark);
     await t.tap(find.text('HOME'));
     await t.pumpAndSettle();
     await t.tap(find.text('SECOND'));
@@ -131,7 +132,7 @@ void main() {
   // 이전에는 설명이 검정 80% 고정이라 다크 대화상자 배경 위에서 점검 공지를 읽을 수 없었다.
   testWidgets('다크 모드에서 점검 공지 본문은 다크 글자색이다', (t) async {
     final h = _Harness();
-    await h.open(t, _maintenance, theme: DarkTheme());
+    await h.open(t, _maintenance, dark: true);
 
     expect(t.widget<Text>(find.text('곧 돌아올게요')).style!.color, Palette.darkText);
   });
@@ -141,7 +142,7 @@ void main() {
     await h.open(
       t,
       const AppUpdateAvailable(_version, forced: false),
-      theme: DarkTheme(),
+      dark: true,
     );
 
     final close = t.widget<ElevatedButton>(

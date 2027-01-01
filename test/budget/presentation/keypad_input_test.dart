@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sedae_budget/presentation/page/budget/widget/amount_keypad.dart';
 import 'package:sedae_budget/theme/theme.dart';
 
+import '../../helper/app_tester.dart';
+
 void main() {
   test('append builds amount, backspace removes, no leading zero', () {
     var v = const KeypadInput(0);
@@ -21,13 +23,8 @@ void main() {
 
   // 디자인: 숫자 키는 흰 바탕·테두리, 아래 줄 양 끝의 `00`·`⌫`는 바탕 없이 흐린 색이다.
   testWidgets('00 키는 바탕 없이 흐린 19px 글씨다', (tester) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: materialTheme(LightTheme()),
-        home: Scaffold(
-          body: AmountKeypad(value: const KeypadInput(0), onChanged: (_) {}),
-        ),
-      ),
+    await tester.pumpPart(
+      AmountKeypad(value: const KeypadInput(0), onChanged: (_) {}),
     );
 
     Container keyOf(String label) => tester.widget<Container>(

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:sedae_budget/entity/entity.dart';
 import 'package:sedae_budget/presentation/page/legal/legal_content.dart';
 import 'package:sedae_budget/presentation/page/login/login.view_model.dart';
@@ -46,8 +45,7 @@ class SettingPage extends ConsumerWidget {
                             value:
                                 '기본 ${BudgetCategory.values.length}'
                                 '${customs == null ? '' : ' · 내 ${customs.length}'}',
-                            onTap: () =>
-                                context.push(RoutePath.categoryManage.path),
+                            onTap: () => context.openCategoryManage(),
                           );
                         },
                       ),
@@ -59,10 +57,7 @@ class SettingPage extends ConsumerWidget {
                       _divider(context),
                       SettingsTile(
                         label: '이용약관 · 개인정보',
-                        onTap: () => context.push(
-                          RoutePath.terms.path,
-                          extra: LegalTab.terms,
-                        ),
+                        onTap: () => context.openLegal(LegalTab.terms),
                       ),
                     ],
                   ),
@@ -113,7 +108,7 @@ class _AccountDeleteLink extends ConsumerWidget {
     final color = context.color.label.alternative;
     return Center(
       child: TextButton(
-        onPressed: () => context.push(RoutePath.accountDelete.path),
+        onPressed: () => context.openAccountDelete(),
         child: Text(
           '회원 탈퇴',
           style: context.typo.caption1W500.copyWith(

@@ -1,8 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:sedae_budget/entity/entity.dart';
-import 'package:sedae_budget/main.dart';
 import 'package:sedae_budget/presentation/page/main/main_shell.dart';
 
 import '../../helper/fakes.dart';
@@ -17,25 +15,12 @@ void main() {
 
   // 앱을 켤 때는 스플래시가 안내한다. 쓰는 중에 점검이 걸리면 MyApp이 지금 화면 위에 안내한다.
   testWidgets('쓰는 중 원격 설정이 점검으로 바뀌면 지금 화면 위에 안내한다', (t) async {
-    t.view.physicalSize = const Size(390, 844);
-    t.view.devicePixelRatio = 1.0;
-    addTearDown(t.view.reset);
-
-    final ads = FakeAdService();
     final source = FakeAppStatusSource();
-    final container = fakeContainer(
+    final container = await fakeAppContainer(
       server: await t.seedServer(profile: _profile),
-      adService: ads,
-      themeModeStore: await fakeThemeModeStore(),
-      launchInterstitial: await fakeLaunchInterstitial(ads),
       appStatusSource: source,
     );
-    await t.pumpWidget(fakeScope(container, const MyApp()));
-    await t.pump(); // splash + postFrameCallback
-    await t.pump(const Duration(milliseconds: 2100)); // splash 2초 경과
-    await t.pump(); // 가드 → 홈
-    await t.pump(const Duration(milliseconds: 300));
-    await t.settle();
+    await t.bootApp(container);
     expect(find.byType(MainShell), findsOneWidget);
 
     source.updates.add(
