@@ -198,6 +198,18 @@ void main() {
     });
 
     // 응답을 잃으면 계정이 남아 있는지 물어 정한다. 화면까지의 동작은 account_delete_page_test가 본다.
+    test('계정을 지운 뒤 남은 토큰이 거부되면 만료가 아니라 탈퇴로 알린다', () async {
+      await server.signIn(AuthProvider.kakao);
+      tokens.failClear = true;
+      await repo.deleteAccount();
+      final ended = expectLater(
+        repo.sessionEnded,
+        emits(SignOutReason.accountDeleted),
+      );
+      await server.categories.getAll();
+      await ended;
+    });
+
     group('응답을 잃으면', () {
       test('계정이 없으면 성공이고, 만료가 아니라 탈퇴로 알린다', () async {
         await server.signIn(AuthProvider.kakao);
@@ -277,6 +289,92 @@ void main() {
           (await repo.signInState()).unwrap(),
           const SignInState.signedOut(SignOutReason.expired),
         );
+      });
+
+      // 토큰 없이 물으면 계정이 있어도 401이다.
+      test('그 전에 세션이 만료돼 물을 수 없으면 탈퇴했다고 하지 않는다', () async {
+        await server.signIn(AuthProvider.kakao);
+        final sent = server.faults.hold('DELETE', '/v1/me');
+        server.faults.fail(
+          'DELETE',
+          '/v1/me',
+          reason: FailureReason.timeout,
+          times: 1,
+        );
+        final deleting = repo.deleteAccount();
+        await pumpEventQueue();
+        await server.expireSession();
+        sent.complete();
+
+        expect((await deleting).failureOrNull?.mayHaveApplied, isTrue);
+      });
+
+      test('토큰을 읽지 못해 물을 수 없으면 탈퇴했다고 하지 않고 만료로 알린다', () async {
+        await server.signIn(AuthProvider.kakao);
+        final sent = server.faults.hold('DELETE', '/v1/me');
+        server.faults.fail(
+          'DELETE',
+          '/v1/me',
+          reason: FailureReason.timeout,
+          times: 1,
+        );
+        final ended = <SignOutReason>[];
+        repo.sessionEnded.listen(ended.add);
+        final deleting = repo.deleteAccount();
+        await pumpEventQueue();
+        tokens.failRead = true;
+        sent.complete();
+
+        expect((await deleting).failureOrNull?.mayHaveApplied, isTrue);
+        await pumpEventQueue();
+        expect(ended, [SignOutReason.expired]);
+      });
+
+      test('모르는 채 쓰다가 토큰을 읽지 못하면 탈퇴가 아니라 만료다', () async {
+        await server.signIn(AuthProvider.kakao);
+        server.faults
+          ..loseResponse('DELETE', '/v1/me')
+          ..fail('GET', '/v1/me', times: 1);
+        await repo.deleteAccount();
+        final ended = expectLater(
+          repo.sessionEnded,
+          emits(SignOutReason.expired),
+        );
+
+        tokens.failRead = true;
+        await server.categories.getAll();
+
+        await ended;
+      });
+
+      test('모르던 계정이 남아 있는 것을 확인하면, 나중에 거부될 때는 만료다', () async {
+        await server.signIn(AuthProvider.kakao);
+        server.faults
+          ..fail('DELETE', '/v1/me', reason: FailureReason.timeout, times: 1)
+          ..fail('GET', '/v1/me', times: 1);
+        await repo.deleteAccount();
+        expect((await repo.signInState()).unwrap().user, isNotNull);
+        final ended = expectLater(
+          repo.sessionEnded,
+          emits(SignOutReason.expired),
+        );
+
+        await server.expireSession();
+
+        await ended;
+      });
+
+      test('모르는 채 다시 시도하면 계정이 있는지 먼저 묻고, 있으면 다시 지운다', () async {
+        await server.signIn(AuthProvider.kakao);
+        server.faults
+          ..fail('DELETE', '/v1/me', reason: FailureReason.timeout, times: 1)
+          ..fail('GET', '/v1/me', times: 1);
+        await repo.deleteAccount();
+
+        expect((await repo.deleteAccount()).failureOrNull, isNull);
+
+        expect(server.faults.count('DELETE', '/v1/me'), 1);
+        expect(tokens.token, isNull);
       });
     });
 

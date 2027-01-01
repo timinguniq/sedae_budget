@@ -86,9 +86,11 @@ void main() {
   // 요청은 토큰을 읽어 보냈는데, 거부(401)가 올 때는 저장소를 읽지 못한다. 세션은 끝난 것이다.
   test('401을 받을 때 저장소를 못 읽으면 세션이 끝났다고 알린다', () async {
     tokens.token = 'abc';
+    final end = expectLater(session.expired, emits(SessionEnd.unreadable));
     await send(
       dioWith(_Reply(401, beforeReply: () async => tokens.failRead = true)),
     );
+    await end;
     expect(expiredCount, 1);
   });
 

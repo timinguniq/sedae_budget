@@ -139,6 +139,36 @@ void main() {
     expect(c.read(authProvider).value, _deleted);
   });
 
+  // 기기에서 토큰을 못 지우면, 탈퇴 전에 보낸 요청의 401이 늦게 와서 만료를 알린다.
+  test('탈퇴한 뒤 늦게 온 만료는 탈퇴 완료를 덮지 않는다. 확인한 뒤에도 같다', () async {
+    final server = StubServer();
+    await server.signIn(AuthProvider.kakao);
+    final c = fakeContainer(server: server);
+    await c.read(authProvider.future);
+    final holds = [
+      server.faults.hold('GET', '/v1/categories'),
+      server.faults.hold('GET', '/v1/me/profile'),
+    ];
+    final others = [server.categories.getAll(), server.profiles.current()];
+    await pumpEventQueue();
+    server.tokens.failClear = true;
+    await c.read(authProvider.notifier).deleteAccount();
+
+    holds[0].complete();
+    await others[0];
+    await pumpEventQueue();
+    expect(
+      c.read(authProvider).value,
+      const SignInState.signedOut(SignOutReason.accountDeleted),
+    );
+
+    c.read(authProvider.notifier).confirmDeleted();
+    holds[1].complete();
+    await others[1];
+    await pumpEventQueue();
+    expect(c.read(authProvider).value, const SignInState.signedOut());
+  });
+
   test('탈퇴하지 못하면 로그인 상태로 두고 실패를 돌려준다', () async {
     final server = await _signedIn();
     server.faults.fail('DELETE', '/v1/me');

@@ -17,15 +17,19 @@ class AuthRepositoryImpl implements AuthRepository {
   final Session _session;
   final SocialIdTokenProvider _social;
 
-  /// 탈퇴를 보냈는데 지워졌는지 모른다. 그동안 서버가 토큰을 거부하면 만료가 아니라 탈퇴된 것이다.
+  /// 탈퇴를 보냈고, 그 뒤 계정이 남아 있는 것을 확인하지 못했다. 그동안 서버가 토큰을 거부하면 만료가 아니라 탈퇴된 것이다.
   bool _mayBeDeleted = false;
 
   SignOutReason get _rejected =>
       _mayBeDeleted ? SignOutReason.accountDeleted : SignOutReason.expired;
 
   @override
-  Stream<SignOutReason> get sessionEnded =>
-      _session.expired.map((_) => _rejected);
+  Stream<SignOutReason> get sessionEnded => _session.expired.map(
+    (end) => switch (end) {
+      SessionEnd.rejected => _rejected,
+      SessionEnd.unreadable => SignOutReason.expired,
+    },
+  );
 
   @override
   Future<Result<SignInState>> signInState() async {
@@ -33,7 +37,7 @@ class AuthRepositoryImpl implements AuthRepository {
       return const Result.success(SignInState.signedOut());
     }
     return guardApi<SignInState>(
-      () async => SignInState.signedIn((await _api.me()).toEntity()),
+      () async => SignInState.signedIn(await _me()),
       recover: (f) => f.reason == FailureReason.unauthorized
           ? Result.success(SignInState.signedOut(_rejected))
           : null,
@@ -75,30 +79,63 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<Result<void>> deleteAccount() async {
-    final failure = (await guardApi(_api.deleteMe)).failureOrNull;
-    if (failure != null) {
-      if (failure.mayHaveApplied) _mayBeDeleted = true;
-      if (!_mayBeDeleted) return Result.failure(failure);
-      // 이번에든 지난번에든 응답을 잃었다. 계정이 남아 있는지 물어본다.
-      final check = (await guardApi(_api.me)).failureOrNull;
-      if (check == null) {
-        _mayBeDeleted = false;
-        return Result.failure(
-          ErrorResult(reason: failure.reason, message: failure.message),
-        );
-      }
-      if (check.reason != FailureReason.unauthorized) {
-        return Result.failure(
-          ErrorResult(
-            reason: check.reason,
-            message: check.message,
-            mayHaveApplied: true,
-          ),
-        );
-      }
+    // 지난번 답을 잃었으면 계정이 남아 있는지부터 묻는다.
+    if (_mayBeDeleted) {
+      final deleted = await _askDeleted();
+      final unknown = deleted.failureOrNull;
+      if (unknown != null) return Result.failure(unknown);
+      if (deleted.unwrap()) return _finishDelete();
     }
-    // 계정은 이미 없다. 기기에서 토큰을 못 지워도(Session이 로그를 남긴다) 서버가 그 토큰을 거부한다.
+    final failure = (await guardApi(_api.deleteMe)).failureOrNull;
+    if (failure == null) return _finishDelete();
+    if (!failure.mayHaveApplied) return Result.failure(failure);
+    _mayBeDeleted = true;
+    final deleted = await _askDeleted();
+    final unknown = deleted.failureOrNull;
+    if (unknown != null) return Result.failure(unknown);
+    if (deleted.unwrap()) return _finishDelete();
+    return Result.failure(
+      ErrorResult(reason: failure.reason, message: failure.message),
+    );
+  }
+
+  /// 답을 잃은 탈퇴가 됐는지 묻는다. 묻지 못하면 반영됐을 수 있는 실패다.
+  /// 토큰 없이 받은 401은 계정이 없다는 뜻이 아니므로, 보낼 토큰이 없으면 묻지 못한 것이다.
+  Future<Result<bool>> _askDeleted() async {
+    if (!await _session.canSend) {
+      return const Result.failure(
+        ErrorResult(
+          reason: FailureReason.unauthorized,
+          message: '',
+          mayHaveApplied: true,
+        ),
+      );
+    }
+    final failure = (await guardApi(_me)).failureOrNull;
+    if (failure == null) return const Result.success(false);
+    if (failure.reason == FailureReason.unauthorized) {
+      return const Result.success(true);
+    }
+    return Result.failure(
+      ErrorResult(
+        reason: failure.reason,
+        message: failure.message,
+        mayHaveApplied: true,
+      ),
+    );
+  }
+
+  /// 계정은 이미 없다. 기기에서 토큰을 못 지워도(Session이 로그를 남긴다) 서버가 그 토큰을 거부한다.
+  Future<Result<void>> _finishDelete() async {
+    _mayBeDeleted = true;
     await _session.end();
     return const Result.success(null);
+  }
+
+  /// 서버가 아는 지금 사용자. 답하면 계정은 남아 있다.
+  Future<AuthUser> _me() async {
+    final user = (await _api.me()).toEntity();
+    _mayBeDeleted = false;
+    return user;
   }
 }

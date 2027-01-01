@@ -21,6 +21,7 @@ abstract class AuthRepository {
   /// [Result.failure]면 로그인 상태는 그대로다. 응답을 잃으면 계정이 남아 있는지 서버에 물어보고 정하며,
   /// 묻지도 못해 지워졌는지 모르는 실패만 [ErrorResult.mayHaveApplied]가 true다. 그 뒤에 서버가 토큰을 거부하면
   /// 탈퇴된 것으로 본다(다시 부르면 성공이고, 쓰는 중이면 [sessionEnded]가 탈퇴로 알린다).
+  /// [signInState]나 다시 부른 탈퇴가 계정이 남아 있는 것을 확인하면 모르는 것이 끝난다.
   Future<Result<void>> deleteAccount();
 
   /// 사용자가 로그아웃하지 않았는데 세션이 끝났다: 서버가 저장된 토큰을 거부했다(만료·폐기, 또는 됐는지 몰랐던 탈퇴).

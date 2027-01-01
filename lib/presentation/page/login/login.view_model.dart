@@ -9,9 +9,11 @@ class AuthNotifier extends AsyncNotifier<SignInState> {
 
   @override
   Future<SignInState> build() async {
-    final ended = _auth.sessionEnded.listen(
-      (reason) => state = AsyncData(SignInState.signedOut(reason)),
-    );
+    final ended = _auth.sessionEnded.listen((reason) {
+      // 이미 로그아웃됐으면 늦게 온 알림이 그 이유(탈퇴 완료 등)를 덮지 않는다.
+      if (state.value is SignedOut) return;
+      state = AsyncData(SignInState.signedOut(reason));
+    });
     ref.onDispose(ended.cancel);
     return (await _auth.signInState()).unwrap();
   }
