@@ -102,7 +102,7 @@ class _DeletedCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(authProvider).value;
+    final user = ref.watch(authProvider).value?.user;
     final records = ref.watch(accountRecordCountProvider).value;
     final customs = ref.watch(customCategoriesProvider).value;
     return SurfaceCard(

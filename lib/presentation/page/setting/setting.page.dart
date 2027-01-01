@@ -104,7 +104,8 @@ class _AccountDeleteLink extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (ref.watch(authProvider).value == null) return const SizedBox.shrink();
+    final signedOut = ref.watch(authProvider).value?.user == null;
+    if (signedOut) return const SizedBox.shrink();
     final color = context.color.label.alternative;
     return Center(
       child: TextButton(

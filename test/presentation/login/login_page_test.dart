@@ -86,7 +86,10 @@ void main() {
 
     await t.tap(find.text('카카오로 시작하기'));
     await t.settle();
-    expect(container.read(authProvider).value?.provider, AuthProvider.kakao);
+    expect(
+      container.read(authProvider).value?.user?.provider,
+      AuthProvider.kakao,
+    );
   });
 
   // App Store 심사 지침 4.8: 소셜 로그인을 쓰는 iOS 앱은 Apple 로그인도 제공한다.
@@ -109,22 +112,25 @@ void main() {
 
     await t.tap(find.text('Apple로 계속하기'));
     await t.settle();
-    expect(container.read(authProvider).value?.provider, AuthProvider.apple);
+    expect(
+      container.read(authProvider).value?.user?.provider,
+      AuthProvider.apple,
+    );
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   // iOS 15를 쓸 수 있는 가장 작은 iPhone(SE 1세대). 버튼 네 개에 만료 안내까지 뜨면 24px 넘쳤다.
   testWidgets('가장 작은 iPhone에서 만료 안내가 떠도 넘치지 않는다', (t) async {
     FakePlatformViews.install();
     t.view.padding = const FakeViewPadding(top: 20);
-    final container = fakeContainer();
-    container.read(sessionExpiredProvider.notifier).mark();
+    final server = StubServer()..tokens.token = 'expired';
+    final container = fakeContainer(server: server);
 
     await t.pumpPage(
       const LoginPage(),
       container: container,
       size: const Size(320, 568),
     );
-    await t.pump();
+    await t.settle();
 
     expect(t.takeException(), isNull);
     // 브랜드 영역이 줄어 상태 표시줄과 만료 안내 사이에 들어간다.

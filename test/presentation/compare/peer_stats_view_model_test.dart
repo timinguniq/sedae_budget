@@ -14,7 +14,7 @@ void main() {
       final server = StubServer();
       await server.signIn(AuthProvider.kakao);
       final c = fakeContainer(server: server);
-      expect(await c.read(authProvider.future), testUser);
+      expect((await c.read(authProvider.future)).user, testUser);
       // 로그인한 채로 세대별 평균의 첫 요청을 보낸다. 서버는 저장된 토큰을 거부한다(401).
       server.tokens.token = 'expired';
       // 리포트 화면처럼 계속 본다. 아무도 보지 않으면 세션이 바뀌어도 다음에 볼 때까지 다시 만들지 않아
@@ -24,7 +24,7 @@ void main() {
 
       await c.read(generationAvgProvider.future).then((_) {}, onError: (_) {});
       await Future<void>.delayed(Duration.zero);
-      expect(c.read(authProvider).value, isNull);
+      expect(c.read(authProvider).value?.user, isNull);
 
       await c.read(authProvider.notifier).signIn(AuthProvider.kakao);
 

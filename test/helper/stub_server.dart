@@ -112,7 +112,7 @@ class StubServer {
   /// 쓰는 중에 서버가 세션을 끝낸 상황: 저장된 토큰이 거부되어(401) 토큰이 지워지고 만료가 알려진다.
   Future<void> expireSession() async {
     tokens.token = 'expired';
-    await auth.currentUser();
+    await auth.signInState();
   }
 }
 

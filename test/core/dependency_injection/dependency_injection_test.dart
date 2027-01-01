@@ -49,15 +49,15 @@ void main() {
     );
   });
 
-  test('서버가 토큰을 거부하면 AuthRepository.sessionExpired로 알린다', () async {
+  test('서버가 토큰을 거부하면 AuthRepository.sessionEnded로 알린다', () async {
     final tokens = _configure();
     final auth = locator<AuthRepository>();
     await auth.signIn(AuthProvider.kakao);
 
-    final expired = expectLater(auth.sessionExpired, emits(null));
+    final ended = expectLater(auth.sessionEnded, emits(SignOutReason.expired));
     tokens.token = 'garbage';
-    await auth.currentUser();
-    await expired;
+    await auth.signInState();
+    await ended;
     expect(tokens.token, isNull);
   });
 }

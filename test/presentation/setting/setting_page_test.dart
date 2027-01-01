@@ -92,7 +92,10 @@ void main() {
 
     expect(find.text('로그아웃하지 못했어요. 문제가 생겼어요. 잠시 후 다시 시도해 주세요'), findsOneWidget);
     expect(find.byType(LogoutButton), findsOneWidget);
-    expect(container.read(authProvider).value?.provider, AuthProvider.naver);
+    expect(
+      container.read(authProvider).value?.user?.provider,
+      AuthProvider.naver,
+    );
   });
 
   // 이전에는 로그아웃 응답을 기다리는 동안 다시 누르면 로그아웃을 또 실행해, 첫 응답을 기다리지 않고 로그아웃됐다.
@@ -111,11 +114,14 @@ void main() {
     await tester.tap(find.text('로그아웃'));
     await tester.pump();
     // 첫 로그아웃이 서버 응답을 기다리는 중이다.
-    expect(container.read(authProvider).value?.provider, AuthProvider.naver);
+    expect(
+      container.read(authProvider).value?.user?.provider,
+      AuthProvider.naver,
+    );
 
     reply.complete();
     await tester.settle();
-    expect(container.read(authProvider).value, isNull);
+    expect(container.read(authProvider).value?.user, isNull);
     expect(server.faults.count('POST', '/v1/auth/logout'), 1);
   });
 }

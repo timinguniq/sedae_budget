@@ -7,6 +7,15 @@ import 'package:sedae_budget/entity/entity.dart';
 
 final _logger = CustomLogger.create(tag: 'session');
 
+/// 로그아웃하지 않은 세션이 끝난 까닭.
+enum SessionEnd {
+  /// 서버가 지금 가진 토큰을 거부했다.
+  rejected,
+
+  /// 쓰는 중에 저장소를 읽지 못했다.
+  unreadable,
+}
+
 /// 로그인 세션: 서버가 준 액세스 토큰을 기기에 두고, 요청마다 붙이고, 끝낸다.
 ///
 /// - 토큰은 [AuthTokenStore] adapter에 둔다(앱: 보안 저장소, 테스트: 메모리).
@@ -20,16 +29,19 @@ class Session {
   Session(this._store);
 
   final AuthTokenStore _store;
-  final _expired = StreamController<void>.broadcast();
+  final _expired = StreamController<SessionEnd>.broadcast();
 
-  /// 세션이 끝났다: 서버가 토큰을 거부했거나 쓰는 중에 저장소를 읽지 못했다. 알릴 때는 토큰 지우기를 이미 시도했다.
-  Stream<void> get expired => _expired.stream;
+  /// 세션이 끝났다. 알릴 때는 토큰 지우기를 이미 시도했다.
+  Stream<SessionEnd> get expired => _expired.stream;
 
   /// 요청에 토큰을 붙이고 401을 보는 Dio 인터셉터. 서버 응답보다 앞에 둔다(`connectToServer`).
   late final Interceptor interceptor = _SessionInterceptor(this);
 
-  /// 저장된 세션이 있는가. 저장소를 읽지 못하면 없는 것으로 본다.
+  /// 저장된 세션이 있는가. 저장소를 읽지 못하면 없는 것으로 본다. 앱을 켤 때 묻는다.
   Future<bool> get isActive async => (await _read()).token != null;
+
+  /// 쓰는 중에 지금 보내는 요청에 토큰이 붙는가. 저장소를 읽지 못하면 요청을 보낼 때처럼 [expired]로 알린다.
+  Future<bool> get canSend async => await _tokenToSend() != null;
 
   /// 서버가 준 [token]으로 세션을 시작한다.
   Future<Result<void>> start(String token) => _guard(() => _store.write(token));
@@ -66,14 +78,21 @@ class Session {
     }
   }
 
+  /// 요청에 붙일 토큰. 읽지 못하면 세션이 끝났다고 알린다.
+  Future<String?> _tokenToSend() async {
+    final saved = await _read();
+    if (saved.unreadable) _expired.add(SessionEnd.unreadable);
+    return saved.token;
+  }
+
   /// 서버가 거부한 [rejected] 토큰이 지금 가진 토큰이면 세션을 끝낸다.
   /// 그 사이 새로 로그인했다면 새 토큰은 그대로 둔다.
   Future<void> _rejected(String rejected) async {
     final current = await _read();
-    if (current.unreadable) return _expired.add(null);
+    if (current.unreadable) return _expired.add(SessionEnd.unreadable);
     if (current.token != rejected) return;
     await _guard(_store.clear);
-    _expired.add(null);
+    _expired.add(SessionEnd.rejected);
   }
 
   Future<Result<void>> _guard(Future<void> Function() run) async {
@@ -104,9 +123,7 @@ class _SessionInterceptor extends Interceptor {
   ) async {
     // 끝낼 세션을 직접 적은 요청(로그아웃)은 그대로 보낸다. 그 사이 새로 로그인했어도 새 토큰으로 덮지 않는다.
     if (options.headers.containsKey(_header)) return handler.next(options);
-    final saved = await _session._read();
-    if (saved.unreadable) _session._expired.add(null);
-    final token = saved.token;
+    final token = await _session._tokenToSend();
     if (token != null) options.headers[_header] = '$_scheme$token';
     handler.next(options);
   }

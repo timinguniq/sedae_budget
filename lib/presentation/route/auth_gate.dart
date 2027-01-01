@@ -1,6 +1,6 @@
 part of 'custom_route.dart';
 
-/// 앱이 어디로 가야 하는지 정하는 세션 상태. 인증·프로필·탈퇴 provider 값으로만 정해진다.
+/// 앱이 어디로 가야 하는지 정하는 세션 상태. 로그인 상태와 프로필로만 정해진다.
 enum SessionGate {
   /// 인증·프로필을 확인하는 중.
   checking,
@@ -16,14 +16,16 @@ enum SessionGate {
   ready;
 
   static SessionGate of(
-    AsyncValue<AuthUser?> auth,
-    AsyncValue<UserProfile?> profile, {
-    bool accountDeleted = false,
-  }) {
-    if (accountDeleted) return SessionGate.accountDeleted;
+    AsyncValue<SignInState> auth,
+    AsyncValue<UserProfile?> profile,
+  ) {
     if (auth.isLoading) return checking;
     if (auth.hasError) return unreachable;
-    if (auth.value == null) return signedOut;
+    if (auth.requireValue case SignedOut(:final reason)) {
+      return reason == SignOutReason.accountDeleted
+          ? accountDeleted
+          : signedOut;
+    }
     if (profile.isLoading) return checking;
     if (profile.hasError) return unreachable;
     return profile.value == null ? needsProfile : ready;
@@ -31,11 +33,8 @@ enum SessionGate {
 }
 
 final sessionGateProvider = Provider<SessionGate>(
-  (ref) => SessionGate.of(
-    ref.watch(authProvider),
-    ref.watch(userProfileProvider),
-    accountDeleted: ref.watch(accountDeletedProvider),
-  ),
+  (ref) =>
+      SessionGate.of(ref.watch(authProvider), ref.watch(userProfileProvider)),
 );
 
 /// 세션이 준비되기 전에만 머무는 화면들.

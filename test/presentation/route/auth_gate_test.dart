@@ -4,10 +4,12 @@ import 'package:sedae_budget/entity/entity.dart';
 import 'package:sedae_budget/presentation/route/custom_route.dart';
 
 void main() {
-  const user = AsyncData<AuthUser?>(
-    AuthUser(provider: AuthProvider.kakao, nickname: '카카오 사용자'),
+  const user = AsyncData(
+    SignInState.signedIn(
+      AuthUser(provider: AuthProvider.kakao, nickname: '카카오 사용자'),
+    ),
   );
-  const noUser = AsyncData<AuthUser?>(null);
+  const noUser = AsyncData(SignInState.signedOut());
   const profile = AsyncData<UserProfile?>(
     UserProfile(ageGroup: AgeGroup.thirties, monthlyIncome: 3000000),
   );
@@ -27,8 +29,10 @@ void main() {
     test('인증 확인에 실패하면 로그아웃이 아니라 연결 안 됨', () {
       expect(SessionGate.of(offline, noProfile), SessionGate.unreachable);
     });
-    test('사용자가 없으면 로그아웃', () {
+    test('사용자가 없거나 만료됐으면 로그아웃', () {
+      const expired = AsyncData(SignInState.signedOut(SignOutReason.expired));
       expect(SessionGate.of(noUser, noProfile), SessionGate.signedOut);
+      expect(SessionGate.of(expired, noProfile), SessionGate.signedOut);
     });
     test('프로필을 확인하는 중이면 확인 중', () {
       expect(SessionGate.of(user, const AsyncLoading()), SessionGate.checking);
@@ -42,17 +46,17 @@ void main() {
     test('사용자와 프로필이 있으면 준비됨', () {
       expect(SessionGate.of(user, profile), SessionGate.ready);
     });
-    // 탈퇴하면 로그아웃 상태이기도 하다. 완료를 확인하기 전에 로그인 화면으로 보내지 않는다.
-    test('탈퇴를 마치고 확인하기 전이면 인증·프로필과 상관없이 탈퇴함', () {
-      for (final (auth, saved) in [
-        (noUser, noProfile),
-        (user, profile),
-        (const AsyncLoading<AuthUser?>(), const AsyncLoading<UserProfile?>()),
+    // 완료를 확인하기 전에 로그인 화면으로 보내지 않는다.
+    test('탈퇴를 마치고 확인하기 전이면 프로필과 상관없이 탈퇴함', () {
+      const deleted = AsyncData(
+        SignInState.signedOut(SignOutReason.accountDeleted),
+      );
+      for (final saved in [
+        noProfile,
+        profile,
+        const AsyncLoading<UserProfile?>(),
       ]) {
-        expect(
-          SessionGate.of(auth, saved, accountDeleted: true),
-          SessionGate.accountDeleted,
-        );
+        expect(SessionGate.of(deleted, saved), SessionGate.accountDeleted);
       }
     });
   });
