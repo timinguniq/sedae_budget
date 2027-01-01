@@ -47,7 +47,7 @@ flutter test test/architecture                  # 레이어 의존성 규칙만
 |---|---|---|
 | 단위(entity·domain·data·core) | `test/<레이어>/…` | Flutter 바인딩 없이 실행 |
 | 위젯·provider | `test/presentation/…`, `test/theme/…`, `test/budget/presentation/…` | `flutter_test` |
-| 아키텍처 | `test/architecture/` | `lib/`의 import를 읽어 레이어 규칙 검사. 규칙 설명은 `docs/architecture.md` |
+| 아키텍처 | `test/architecture/` | `lib/`의 import와 코드를 읽어 레이어 규칙 검사. 규칙 설명은 `docs/architecture.md` |
 | 골든·통합 | 없음 | 도입하면 이 표와 `docs/harness.md`를 갱신 |
 
 ## 품질 기준

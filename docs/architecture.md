@@ -51,10 +51,25 @@
 | `presentation` | `data` 전부(`repository_impl`·`dto`·`data_source`). DI(`core/dependency_injection`, `core/core.dart`)는 `service/*_provider.dart`에서만 접근 |
 | 모든 레이어 | `core/dependency_injection` — 단 composition root 자신과 `presentation/service/*_provider.dart`는 허용(`main.dart`는 레이어 밖) |
 | `presentation/page` | `shared_preferences` 직접 사용 |
-| `presentation` — `route/` 밖 | 경로(`RoutePath`)와 go_router의 `push`·`go`·`replace` 직접 사용(import가 아니라 코드를 검사한다). 화면은 `OpenScreen`으로 연다 |
+| `presentation` — `route/` 밖 | `package:go_router/` — 단 앱 껍데기(`app_shell.dart`)·탭(`main_shell.dart`)·안내 창(`custom_dialog.dart`)은 허용. 화면은 `OpenScreen`·`popOrHome`으로 열고 닫는다 |
 | `theme` | `presentation`, `domain`, `data` |
 | `domain`·`entity`·`presentation`·`theme` | `package:dio/` (HTTP는 `core`·`data`에만) |
 | 모든 레이어 | `package:google_mobile_ads/` — 단 AdMob 구현 `lib/core/ads/admob_ad_service.dart`는 허용(`AdService` 경계와 화면은 `LoadedBanner`만 본다) |
+
+### 코드로 검사하는 규칙
+
+import가 아니라 코드의 글자를 찾는다(`//` 주석은 뺀다).
+
+| 곳 | 금지 | 대신 |
+|---|---|---|
+| `data/data_source/remote/*_api.dart` | 메서드 본문, `entity`·`domain`·`core` import | 호출·실패 번역·엔티티 변환은 `repository_impl` |
+| `presentation` — `route/` 밖 | `RoutePath`, `push`·`go`·`replace`(부르지 않고 넘기기만 하는 `onTap: context.push`도) | `OpenScreen` |
+| `presentation` — `route/`·안내 창(`CDialog`) 밖 | `context.pop`, 화면(`*.page.dart`)의 `Navigator` | `popOrHome`(`ScreenHeader`·`ScreenCloseButton`) |
+| `presentation` | `NumberFormat`, 글자 속의 `₩` | `WonText` |
+| `presentation` | `PeerStats`의 비교 메서드(`compareTotal`·`compareCategory`·`rankOf`·`largestCategoryGap`), `avgByCategory`, `PeerComparison.of` | `MonthOverview` |
+| 모든 레이어 — 이유를 정하는 곳(`api_call.dart`·`session.dart`)과 실패 문구(`failure_message.dart`) 밖 | `FailureReason`의 `timeout`·`offline`·`server`·`unknown` | 쓰기가 반영됐을 수 있는지는 `ErrorResult.mayHaveApplied` |
+| `presentation` — viewmodel 밖 | `failureMessage`·`showSnackBar`·`failureOrNull`·`unwrap` | `UserActionRunner.runAction`(불러오기 실패는 `LoadErrorView`) |
+| `presentation` — `session_data.view_model.dart` 밖 | `authProvider.future`, viewmodel에서 `authProvider`를 `watch`·`listen` | `readSessionData`·`readMonthScreenData` |
 
 ## 예시
 
@@ -74,17 +89,14 @@ import 'package:flutter/material.dart';
 
 ## 도구가 못 잡는 경계
 
-import 규칙은 문자열 검사라 의미적 위반은 잡지 못한다. 아키텍처 검증(`AGENTS.md`의 검증 절차)에서 diff로 확인한다.
+위 검사는 글자를 찾을 뿐이라 의미적 위반은 잡지 못한다. 아키텍처 검증(`AGENTS.md`의 검증 절차)에서 diff로 확인한다.
 
 - `domain`·`entity`에 화면·위젯 개념(색, 문구 포맷, 라우트 이름)이 들어오지 않는가
 - viewmodel 밖에서 DI를 우회해 접근하지 않는가(전역 변수, 정적 접근자 등)
-- `data`의 JSON·API 세부(DTO 포함)가 `domain` 인터페이스 시그니처로 새지 않는가
-- `data_source/remote` 명세에 호출 로직·엔티티 변환이 들어가지 않는가(명세는 선언만)
-- 화면이 금액을 `NumberFormat`·`'₩'`로 직접 쓰지 않고 `WonText`를 쓰는가
+- `data`의 JSON·API 세부가 `domain` 인터페이스 시그니처로 새지 않는가
 - 화면·집계가 거래의 카테고리를 `CategoryCatalog` 밖에서 판정하지 않는가(거래에 적어 둔 `tx.base`를 직접 쓰지 않는다 — 사용자 카테고리의 현재 상위 분류를 놓친다)
-- 화면이 또래 비교를 `PeerComparison` 밖에서 판정하지 않는가(`mine > peer`·`avgByCategory[c]`를 직접 견주지 않는다)
-- 화면·위젯이 `PeerStats`의 비교 메서드(`compareTotal`·`compareCategory`·`rankOf`·`largestCategoryGap`)를 직접 부르지 않고 `MonthOverview`에서 읽는가(빈 달·또래 없음 규칙을 건너뛰게 된다)
-- 쓰기가 서버에 반영됐을 수 있는지를 실패 이유(`FailureReason`, 예: `reason == timeout`)로 짐작하지 않고 `ErrorResult.mayHaveApplied`(`guardApi`만 정한다)로 보는가
-- 화면이 사용자 동작의 `Result`를 직접 다루지 않고(`failureMessage`·`showSnackBar`를 직접 부르거나 진행 중 플래그를 따로 두지 않고) `UserActionRunner.runAction`으로 실행하는가
-- push로 연 화면이 닫기 버튼을 따로 만들거나 `context.pop`으로 닫지 않고 `ScreenHeader`·`ScreenCloseButton`(`popOrHome`)으로 닫는가
-- 세션에 묶인 서버 데이터를 `authProvider.future`를 직접 보거나 provider를 손으로 나열해 invalidate하며 읽지 않고 `readSessionData`·`readMonthScreenData`로 읽는가
+- 화면이 또래 평균과 내 금액을 스스로 견주지 않는가(`mine > peer`)
+- 화면이 사용자 동작의 `Result`를 스스로 가르거나(`is Success`, `switch`) 진행 중 플래그를 따로 두지 않는가(`UserActionRunner`의 `runAction`·`busy`를 쓴다)
+- 쓰기가 서버에 반영됐을 수 있는지를 `mayHaveApplied`가 아닌 다른 값(상태 코드, 문구 등)으로 짐작하지 않는가
+- push로 연 화면이 닫기 버튼을 따로 만들지 않는가(`ScreenHeader`·`ScreenCloseButton`)
+- 세션에 묶인 provider를 손으로 나열해 invalidate하지 않는가

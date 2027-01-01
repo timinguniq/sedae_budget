@@ -31,7 +31,7 @@ List<String> violations(
   return out;
 }
 
-/// [dir] 아래 .dart 파일(생성 파일 제외)의 코드(주석 줄 제외)에서 [pattern]과 맞는 곳을 `경로 → 글자`로 모은다.
+/// [dir] 아래 .dart 파일(생성 파일 제외)의 코드(`//` 주석 제외)에서 [pattern]과 맞는 곳을 `경로 → 글자`로 모은다.
 /// [skip]이 true를 돌려주는 파일은 검사에서 제외한다.
 List<String> codeMatches(
   String dir,
@@ -49,7 +49,8 @@ List<String> codeMatches(
     if (skip?.call(p) ?? false) continue;
     final code = f
         .readAsLinesSync()
-        .where((l) => !l.trimLeft().startsWith('//'))
+        // 줄 끝 주석도 뺀다. 주소(`https://…`)의 `//`는 앞이 빈칸이 아니라 남는다.
+        .map((l) => l.replaceFirst(RegExp(r'(^|\s)//.*'), ''))
         .join('\n');
     for (final m in pattern.allMatches(code)) {
       out.add('$p → ${m[0]}');
@@ -126,6 +127,28 @@ void main() {
     );
   });
 
+  // 호출·실패 번역·엔티티 변환은 repository_impl이 한다.
+  test('data_source/remote의 명세는 선언만 한다', () {
+    bool notSpec(String p) => !p.endsWith('_api.dart') || p.contains('/stub/');
+    const remote = 'data/data_source/remote';
+    expect(
+      violations(remote, [
+        'sedae_budget/core',
+        'sedae_budget/domain',
+        'sedae_budget/entity',
+      ], skip: notSpec),
+      isEmpty,
+    );
+    expect(
+      codeMatches(
+        'lib/$remote',
+        RegExp(r'=>|\)\s*(async\s*)?\{'),
+        skip: notSpec,
+      ),
+      isEmpty,
+    );
+  });
+
   // 의존성 교체 seam은 service/*_provider.dart 하나다. 화면·viewmodel은 provider를 통해서만 얻는다.
   test('presentation에서 DI(locator) 접근은 service provider에서만 한다', () {
     expect(
@@ -144,14 +167,146 @@ void main() {
   });
 
   // 어느 경로에 무엇을 넘기는지는 route/만 안다. 밖에서 직접 열면 넘길 값을 빠뜨려도 컴파일된다.
-  test('화면은 route/의 OpenScreen·CloseScreen으로만 열고 닫는다(go_router를 직접 부르지 않는다)', () {
+  test('화면은 route/의 OpenScreen으로만 연다(go_router를 직접 부르지 않는다)', () {
+    // import하지 않으면 `context.push`도 `GoRouter.of(context)`도 컴파일되지 않는다.
+    expect(
+      violations(
+        'presentation',
+        ['go_router/'],
+        skip: (p) =>
+            p.startsWith('lib/presentation/route/') ||
+            p == 'lib/presentation/app_shell.dart' || // MaterialApp.router
+            p == 'lib/presentation/page/main/main_shell.dart' || // 탭
+            p == 'lib/presentation/widget/dialog/custom_dialog.dart', // 결과
+      ),
+      isEmpty,
+    );
+    const open = r'(go|push|pushReplacement|replace)(Named)?';
     expect(
       codeMatches(
         'lib/presentation',
         RegExp(
-          r'\bRoutePath\b|\.\s*(go|push|pushReplacement|replace)(Named)?\s*(<[^()]*>)?\(',
+          // 부르지 않고 넘기기만 하는 것(`onTap: context.push`)도 잡는다.
+          r'\bRoutePath\b|\bcontext\s*\.\s*'
+          '$open'
+          r'\b|\.\s*'
+          '$open'
+          r'\s*(<[^()]*>)?\(',
         ),
         skip: (p) => p.startsWith('lib/presentation/route/'),
+      ),
+      isEmpty,
+    );
+  });
+
+  // 돌아갈 화면이 없을 때(주소로 바로 연 경우) pop은 던진다. popOrHome은 홈으로 간다.
+  test('화면은 route/의 CloseScreen으로만 닫는다(pop을 직접 부르지 않는다)', () {
+    expect(
+      codeMatches(
+        'lib/presentation',
+        RegExp(r'\bcontext\s*\.\s*pop\b'),
+        skip: (p) =>
+            p.startsWith('lib/presentation/route/') ||
+            // 안내 창은 결과를 돌려주며 자기만 닫는다.
+            p == 'lib/presentation/widget/dialog/custom_dialog.dart',
+      ),
+      isEmpty,
+    );
+    // 시트는 Navigator로 자기를 닫지만, 화면은 쓰지 않는다.
+    expect(
+      codeMatches(
+        'lib/presentation',
+        RegExp(r'\bNavigator\b'),
+        skip: (p) => !p.endsWith('.page.dart'),
+      ),
+      isEmpty,
+    );
+  });
+
+  // 자릿수·기호·음수 표기가 화면마다 갈라지지 않게 한다.
+  test('금액은 WonText로만 쓴다(NumberFormat·₩를 직접 쓰지 않는다)', () {
+    expect(
+      codeMatches(
+        'lib/presentation',
+        RegExp(r"""\bNumberFormat\b|['"][^'"\n]*₩"""),
+        skip: (p) => p == 'lib/presentation/widget/common/won_text.dart',
+      ),
+      isEmpty,
+    );
+  });
+
+  // 직접 견주면 빈 달·또래 없음 규칙을 건너뛴다.
+  test('화면은 또래 비교를 MonthOverview에서 읽는다(PeerStats로 직접 견주지 않는다)', () {
+    expect(
+      codeMatches(
+        'lib/presentation',
+        RegExp(
+          r'\b(compareTotal|compareCategory|rankOf|largestCategoryGap|avgByCategory)\b'
+          r'|\bPeerComparison\s*\.\s*of\b',
+        ),
+      ),
+      isEmpty,
+    );
+  });
+
+  // 쓰기가 서버에 반영됐을 수 있는지는 guardApi가 정한 ErrorResult.mayHaveApplied로만 본다.
+  test('끊김·시간 초과·서버 오류의 실패 이유는 정하는 곳과 문구만 안다', () {
+    const reason = r'(timeout|offline|server|unknown)\b';
+    expect(
+      codeMatches(
+        'lib',
+        RegExp(
+          r'\bFailureReason\s*\.\s*'
+          '$reason'
+          r'|\breason\s*[=!]=\s*\.\s*'
+          '$reason',
+        ),
+        skip: (p) =>
+            // 이유를 정한다.
+            p == 'lib/data/repository_impl/api_call.dart' ||
+            p == 'lib/core/http_client/session.dart' ||
+            // 이유를 말한다.
+            p == 'lib/presentation/widget/common/failure_message.dart',
+      ),
+      isEmpty,
+    );
+  });
+
+  // 직접 다루면 중복 실행 막기나 실패 안내를 빠뜨려도 컴파일된다.
+  test('화면은 사용자 동작의 Result를 UserActionRunner로만 다룬다', () {
+    expect(
+      codeMatches(
+        'lib/presentation',
+        RegExp(r'\b(failureMessage|showSnackBar|failureOrNull|unwrap)\b'),
+        skip: (p) =>
+            p.endsWith('.view_model.dart') ||
+            p == 'lib/presentation/widget/common/failure_message.dart' ||
+            p == 'lib/presentation/widget/common/user_action_runner.dart' ||
+            // 불러오기 실패는 동작이 아니라 화면에 그린다.
+            p == 'lib/presentation/page/budget/widget/load_error_view.dart',
+      ),
+      isEmpty,
+    );
+  });
+
+  // 언제 읽고 세션이 바뀌면 어떻게 하는지는 session_data.view_model.dart만 정한다.
+  test('세션에 묶인 서버 데이터는 readSessionData·readMonthScreenData로 읽는다', () {
+    const login = 'lib/presentation/page/login';
+    expect(
+      codeMatches(
+        'lib/presentation',
+        RegExp(r'\bauthProvider\s*\.\s*future\b'),
+        skip: (p) => p == '$login/session_data.view_model.dart',
+      ),
+      isEmpty,
+    );
+    expect(
+      codeMatches(
+        'lib/presentation',
+        RegExp(r'\b(watch|listen)\(\s*authProvider\b(?!\s*\.\s*notifier)'),
+        skip: (p) =>
+            !p.endsWith('.view_model.dart') ||
+            p == '$login/session_data.view_model.dart',
       ),
       isEmpty,
     );
