@@ -10,7 +10,7 @@ import 'package:sedae_budget/presentation/page/login/widget/social_login_button.
 import 'package:sedae_budget/presentation/presentation.dart';
 import 'package:sedae_budget/theme/theme.dart';
 
-/// Apple 로그인은 iOS 앱에만 둔다. App Store 심사 지침 4.8이 요구하는 곳이 여기뿐이고, 버튼도 iOS가 그린다.
+/// Apple 로그인은 iOS 앱에만 둔다. App Store 심사 지침 4.8이 요구하는 곳이 여기뿐이고, 로고도 iOS가 그린다.
 bool get _isIOSApp => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
 
 class LoginPage extends ConsumerStatefulWidget {

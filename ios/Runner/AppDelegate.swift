@@ -12,7 +12,7 @@ import UIKit
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
-    engineBridge.pluginRegistry.registrar(forPlugin: "AppleLoginButton")?
-      .register(AppleLoginButtonFactory(), withId: AppleLoginButtonFactory.viewType)
+    engineBridge.pluginRegistry.registrar(forPlugin: "AppleLogo")?
+      .register(AppleLogoFactory(), withId: AppleLogoFactory.viewType)
   }
 }
