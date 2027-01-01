@@ -111,7 +111,7 @@ class ComparePage extends ConsumerWidget {
                 mineFraction: savingsBars.mine * 0.7,
                 peerFraction: savingsBars.peer * 0.7,
                 mineText: savings.mine?.percentText ?? '—',
-                peerText: '${savings.peer}%',
+                peerText: savings.peer.percentText,
               ),
               const SizedBox(height: 18),
               Row(

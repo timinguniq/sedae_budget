@@ -107,14 +107,13 @@ class _Button<T> extends StatelessWidget {
     return SizedBox(
       width: double.infinity,
       child: FilledButton(
-        // 색을 따로 준 버튼(닫기·취소)은 코랄 그림자를 드리우지 않는다.
-        style: item.color == null
-            ? null
-            : FilledButton.styleFrom(
-                backgroundColor: item.color,
-                foregroundColor: item.labelColor,
-                elevation: 0,
-              ),
+        // 비운 값은 테마(앱 기본 버튼)를 따른다.
+        style: FilledButton.styleFrom(
+          backgroundColor: item.color,
+          foregroundColor: item.labelColor,
+          // 색을 따로 준 버튼(닫기·취소)은 코랄 그림자를 드리우지 않는다.
+          elevation: item.color == null ? null : 0,
+        ),
         onPressed: () => context.pop<T>(item.result),
         child: Text(item.label),
       ),
