@@ -14,7 +14,11 @@ void main() {
         home: Scaffold(
           body: Column(
             children: [
-              for (final p in AuthProvider.values)
+              for (final p in [
+                AuthProvider.kakao,
+                AuthProvider.naver,
+                AuthProvider.google,
+              ])
                 SocialLoginButton(provider: p, onTap: () => tapped = p),
             ],
           ),

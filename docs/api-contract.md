@@ -13,7 +13,7 @@
 - 로그인 뒤의 모든 요청에 `Authorization: Bearer <accessToken>`. 없거나 틀리면 401. 토큰 갱신은 v1 범위 밖이다.
 - 금액은 원 단위 정수.
 - 기본 분류는 아래 [기본 분류](#기본-분류) 표의 19개(`categoryId` 1~19)이고 계약 상수다. API로 추가·수정·삭제할 수 없다. 또래 집계는 언제나 이 분류로 한다.
-- enum은 Dart 이름 그대로: `provider` ∈ `kakao|naver|google`, `ageGroup` ∈ `teens|twenties|thirties|forties|fiftiesPlus`, `type` ∈ `expense|income`.
+- enum은 Dart 이름 그대로: `provider` ∈ `kakao|naver|google|apple`, `ageGroup` ∈ `teens|twenties|thirties|forties|fiftiesPlus`, `type` ∈ `expense|income`.
 - 모든 일시는 ISO-8601 UTC(`...Z`).
 - 성공은 2xx(바디가 없으면 204). 실패는 4xx/5xx와 바디 `{"code": "...", "message": "..."}`.
 - 프로필·거래·사용자 카테고리는 로그인한 사용자 것이다. 다른 사용자의 데이터는 보이지 않고, 이름 겹침도 사용자 안에서만 본다.
@@ -85,7 +85,7 @@
 - 그 사용자가 모든 기기에서 받은 토큰을 더 쓸 수 없다(401). 다른 사용자의 토큰과 데이터는 그대로다.
 - 같은 소셜 계정으로 다시 로그인하면 프로필·거래·사용자 카테고리가 없는 새 계정이다.
 - 이미 합산된 또래 통계는 개인을 알아볼 수 없어 남긴다(개인정보처리방침 3항).
-- **출시 전에 할 일 — 소셜 로그인 연결 해제**: 카카오·네이버·Google 쪽의 앱 연결은 아직 끊지 않는다. 지금의 소셜 로그인은 Stub이라 끊을 연결이 없다. 소셜 SDK를 붙일 때 함께 만들고, 앱과 서버 중 어디에서 끊을지(서버가 끊으려면 id_token 말고 무엇을 받아야 하는지) 그때 이 계약에 정한다.
+- **출시 전에 할 일 — 소셜 로그인 연결 해제**: 카카오·네이버·Google·Apple 쪽의 앱 연결은 아직 끊지 않는다. 지금의 소셜 로그인은 Stub이라 끊을 연결이 없다. 소셜 SDK를 붙일 때 함께 만들고, 앱과 서버 중 어디에서 끊을지(서버가 끊으려면 id_token 말고 무엇을 받아야 하는지) 그때 이 계약에 정한다.
 
 ### 프로필
 

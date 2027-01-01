@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sedae_budget/entity/entity.dart';
 import 'package:sedae_budget/theme/theme.dart';
 
-/// 프로필 카드 우측 로그인 제공자 배지 (카카오 노랑 / 네이버 초록 / 구글 흰 배경 + 테두리).
+/// 프로필 카드 우측 로그인 제공자 배지 (카카오 노랑 / 네이버 초록 / 구글 흰 배경 + 테두리 / Apple 글자색 바탕).
 class ProviderBadge extends StatelessWidget {
   const ProviderBadge({super.key, required this.provider});
 
@@ -21,6 +21,11 @@ class ProviderBadge extends StatelessWidget {
         Colors.white,
         Palette.labelNormal,
         context.color.line.normal,
+      ),
+      AuthProvider.apple => (
+        context.color.label.normal,
+        context.color.background.normal,
+        null,
       ),
     };
     return Container(

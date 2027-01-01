@@ -16,6 +16,7 @@ const _$AuthProviderEnumMap = {
   AuthProvider.kakao: 'kakao',
   AuthProvider.naver: 'naver',
   AuthProvider.google: 'google',
+  AuthProvider.apple: 'apple',
 };
 
 LoginResponseDto _$LoginResponseDtoFromJson(Map<String, dynamic> json) =>

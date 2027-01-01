@@ -58,6 +58,19 @@ void apiContract(ContractTarget Function() target) {
       expect(user['nickname'], isA<String>());
     });
 
+    test('카카오·네이버·Google·Apple로 로그인할 수 있다', () async {
+      for (final provider in ['kakao', 'naver', 'google', 'apple']) {
+        final res = await api.send(
+          'POST',
+          '/v1/auth/login',
+          body: {'provider': provider, 'idToken': api.idToken},
+        );
+        expect(res.status, 200, reason: provider);
+        final user = res.json['user'] as Map<String, dynamic>;
+        expect(user['provider'], provider);
+      }
+    });
+
     test('idToken이 없거나 provider가 틀리면 400 VALIDATION', () async {
       expect(
         (await api.send(
