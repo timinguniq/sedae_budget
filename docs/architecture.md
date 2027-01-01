@@ -58,14 +58,14 @@
 
 ### 코드로 검사하는 규칙
 
-import가 아니라 코드의 글자를 찾는다(`//` 주석은 뺀다).
+import가 아니라 코드의 글자를 찾는다(`//` 주석은 뺀다. 따옴표가 든 줄 끝 주석은 글자 속의 `//`와 가릴 수 없어 검사한다). 점 축약(`case .timeout:`)으로 적은 이유는 `==`·`!=` 뒤에서만 잡는다.
 
 | 곳 | 금지 | 대신 |
 |---|---|---|
 | `data/data_source/remote/*_api.dart` | 메서드 본문, `entity`·`domain`·`core` import | 호출·실패 번역·엔티티 변환은 `repository_impl` |
 | `presentation` — `route/` 밖 | `RoutePath`, `push`·`go`·`replace`(부르지 않고 넘기기만 하는 `onTap: context.push`도) | `OpenScreen` |
 | `presentation` — `route/`·안내 창(`CDialog`) 밖 | `context.pop`, 화면(`*.page.dart`)의 `Navigator` | `popOrHome`(`ScreenHeader`·`ScreenCloseButton`) |
-| `presentation` | `NumberFormat`, 글자 속의 `₩` | `WonText` |
+| `presentation` | `NumberFormat`, `₩` | `WonText` |
 | `presentation` | `PeerStats`의 비교 메서드(`compareTotal`·`compareCategory`·`rankOf`·`largestCategoryGap`), `avgByCategory`, `PeerComparison.of` | `MonthOverview` |
 | 모든 레이어 — 이유를 정하는 곳(`api_call.dart`·`session.dart`)과 실패 문구(`failure_message.dart`) 밖 | `FailureReason`의 `timeout`·`offline`·`server`·`unknown` | 쓰기가 반영됐을 수 있는지는 `ErrorResult.mayHaveApplied` |
 | `presentation` — viewmodel 밖 | `failureMessage`·`showSnackBar`·`failureOrNull`·`unwrap` | `UserActionRunner.runAction`(불러오기 실패는 `LoadErrorView`) |

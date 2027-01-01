@@ -128,8 +128,22 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 |---|---|---|---|
 | 1 | 회귀 검증 | 기존 기능이 깨졌는지 | 분석 + 관련 테스트 + 전체 테스트 + diff 검토. Claude Code는 `regression-verifier` 서브에이전트, Codex는 같은 절차를 직접 수행 |
 | 2 | 아키텍처 검증 | 레이어 경계 | `flutter test test/architecture` 실행 후, import 규칙이 못 잡는 의미적 경계(예: domain에 UI 개념 유입, provider 밖 DI 접근 우회)를 diff로 검토 |
-| 3 | 코드 리뷰(교차) | 새 코드·테스트의 정확성·단순성 | **구현하지 않은 쪽 도구**가 수행. Claude가 구현 → `codex review --uncommitted`(커밋 후라면 `codex review --base main`). Codex가 구현 → `claude -p "main 대비 변경을 AGENTS.md 기준으로 리뷰해줘. 파일은 수정하지 마."` |
+| 3 | 코드 리뷰(교차) | 새 코드·테스트의 정확성·단순성 | **구현하지 않은 쪽 도구**가 수행. Claude가 구현 → `agy`(아래 "agy 교차 리뷰"). Codex가 구현 → `claude -p "main 대비 변경을 AGENTS.md 기준으로 리뷰해줘. 파일은 수정하지 마."` |
 | 4 | 뮤테이션 검증 | 테스트가 결함을 감지하는지 | 1–3이 끝난 뒤 **단독으로**, 아래 절차대로 임시 복제본에서 수행 |
+
+### agy 교차 리뷰
+
+Antigravity CLI(`agy`)로 프로젝트 루트에서 실행한다. 모델은 Gemini로 둔다(`agy`에서 Claude 모델을 고르면 교차 검증이 아니다).
+
+```bash
+agy --sandbox --mode plan \
+  --settings '{"permissions":{"allow":["command(git status)","command(git log)","command(git diff)","command(git show)"]}}' \
+  -p "main 대비 변경(커밋 안 한 것 포함)을 AGENTS.md 기준으로 코드 리뷰해줘. git status·git log·git diff·git show만 한 번에 하나씩 실행해 직접 읽고(&&·파이프 없이), 나머지 파일은 파일 읽기 도구로 봐. 실제 결함만 파일:줄과 재현 상황을 적고, 없으면 없다고 답해. 계획 문서를 만들지 말고 답으로만 보고해. 파일은 수정하지 말고, 다른 리뷰 도구(codex, claude)를 부르지 마." < /dev/null
+```
+
+- 쌓은 PR이면 `main` 대신 바로 아래 브랜치를 적는다.
+- **답이 비어 있으면 종료 코드가 0이어도 리뷰하지 않은 것이다.** 허용하지 않은 명령을 부르면 묻지 않고 거절하고 끝난다. `--settings`의 허용은 그 실행에만 적용된다. `--dangerously-skip-permissions`는 쓰지 않는다.
+- `--sandbox`만으로는 파일을 고칠 수 있으므로 `--mode plan`을 함께 쓰고, 전후로 `git status --porcelain; git diff | shasum`이 같은지 확인한다.
 
 ### 뮤테이션 검증 절차
 
@@ -153,7 +167,7 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 - 코드 변경(파일 추가/수정/삭제)이 발생하면 커밋 전에 `regression-verifier` 서브에이전트를 호출해 기존 기능이 깨지지 않는지 회귀 검증을 수행한다.
 - `regression-verifier`를 호출할 때는 "작업 트리·인덱스를 바꾸는 Git 명령(`git stash`, `checkout`, `reset`, `clean`) 금지"를 프롬프트에 명시한다.
-- 교차 코드 리뷰는 Codex가 맡는다: `codex review --uncommitted` (커밋 후라면 `codex review --base main`). 실행하지 못하면 미실행과 사유를 보고한다.
+- 교차 코드 리뷰는 `agy`가 맡는다(위 "agy 교차 리뷰"). 실행하지 못하면 미실행과 사유를 보고한다.
 
 ### 훅
 

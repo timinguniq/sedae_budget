@@ -172,6 +172,21 @@ void main() {
     expect(find.text('−60%'), findsOneWidget);
   });
 
+  testWidgets('또래 평균 저축률이 음수면 그것도 −로 보인다', (tester) async {
+    await _pumpCompare(
+      tester,
+      transactions: _spending(_thisMonth),
+      peer: const PeerStats(
+        ageGroup: AgeGroup.thirties,
+        avgMonthlyExpense: 1000000,
+        avgSavingsRate: -0.05,
+        avgByCategory: {},
+        samples: [900000, 1100000],
+      ),
+    );
+    expect(find.text('−5%'), findsOneWidget);
+  });
+
   // 비교 화면은 또래 통계가 본질이라 실패하면 화면 전체가 안내로 바뀐다.
   testWidgets('또래 통계를 못 읽으면 안내와 다시 시도를 보여주고, 다시 시도하면 읽는다', (tester) async {
     await _pumpCompare(

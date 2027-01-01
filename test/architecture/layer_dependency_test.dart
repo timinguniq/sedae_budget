@@ -49,8 +49,8 @@ List<String> codeMatches(
     if (skip?.call(p) ?? false) continue;
     final code = f
         .readAsLinesSync()
-        // 줄 끝 주석도 뺀다. 주소(`https://…`)의 `//`는 앞이 빈칸이 아니라 남는다.
-        .map((l) => l.replaceFirst(RegExp(r'(^|\s)//.*'), ''))
+        // 줄 끝 주석도 뺀다. 뒤에 따옴표가 있으면 글자 속의 `//`일 수 있어 남긴다.
+        .map((l) => l.replaceFirst(RegExp(r'''^\s*//.*|\s//[^'"]*$'''), ''))
         .join('\n');
     for (final m in pattern.allMatches(code)) {
       out.add('$p → ${m[0]}');
@@ -142,7 +142,7 @@ void main() {
     expect(
       codeMatches(
         'lib/$remote',
-        RegExp(r'=>|\)\s*(async\s*)?\{'),
+        RegExp(r'=>|\)\s*\{|\basync\b|\bget\s+\w+'),
         skip: notSpec,
       ),
       isEmpty,
@@ -228,7 +228,7 @@ void main() {
     expect(
       codeMatches(
         'lib/presentation',
-        RegExp(r"""\bNumberFormat\b|['"][^'"\n]*₩"""),
+        RegExp(r'\bNumberFormat\b|₩'),
         skip: (p) => p == 'lib/presentation/widget/common/won_text.dart',
       ),
       isEmpty,

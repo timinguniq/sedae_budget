@@ -187,5 +187,5 @@ extension SavingsText on SavingsComparison {
   String get verdict => atLeastPeer ? '잘 모으고 있어요' : '조금 더 모아볼까요?';
 
   /// 홈 저축률 카드의 또래 줄: '또래 평균 20% · 잘 모으고 있어요'.
-  String get peerLine => '또래 평균 $peer% · $verdict';
+  String get peerLine => '또래 평균 ${peer.percentText} · $verdict';
 }

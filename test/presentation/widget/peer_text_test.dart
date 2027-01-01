@@ -117,6 +117,11 @@ void main() {
       const SavingsComparison(mine: 20, peer: 20).peerLine,
       '또래 평균 20% · 잘 모으고 있어요',
     );
+    // 또래 평균도 음수일 수 있다. 내 저축률과 같은 기호를 쓴다.
+    expect(
+      const SavingsComparison(mine: 20, peer: -5).peerLine,
+      '또래 평균 −5% · 잘 모으고 있어요',
+    );
     expect(
       const SavingsComparison(mine: null, peer: 18).peerLine,
       '또래 평균 18% · 조금 더 모아볼까요?',
