@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sedae_budget/core/core.dart';
 import 'package:sedae_budget/core/dependency_injection/dependency_injection.dart';
 import 'package:sedae_budget/domain/domain.dart';
 import 'package:sedae_budget/entity/entity.dart';
@@ -9,7 +10,7 @@ import '../../helper/stub_server.dart';
 /// 앱처럼 local(Stub) 환경의 서버 의존성을 조립한다. 광고는 SDK가 필요해 빼고 조립한다.
 MemoryAuthTokenStore _configure() {
   final tokens = MemoryAuthTokenStore();
-  configureServerDependencies(tokens);
+  configureServerDependencies(tokens, env: AppEnvironment.local);
   return tokens;
 }
 
