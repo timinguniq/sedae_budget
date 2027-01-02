@@ -29,7 +29,7 @@ class ComparePage extends ConsumerWidget {
           if (peer == null) return const LoadErrorView.peer();
           final myExpense = o.month.expense;
           final standing = o.standing;
-          // 또래 통계는 읽었으니 견주지 않은 것은 빈 달뿐이다.
+          // 또래 통계는 읽었으니 견주지 않은 것은 통계가 비었거나 빈 달일 때다.
           if (standing is! PeerCompared) {
             return Center(
               child: Padding(
@@ -40,7 +40,9 @@ class ComparePage extends ConsumerWidget {
                     const MascotDongle(size: 64),
                     const SizedBox(height: 16),
                     Text(
-                      emptyMonthText,
+                      standing is PeerPending
+                          ? peerPendingText
+                          : emptyMonthText,
                       textAlign: TextAlign.center,
                       style: context.typo.w500(
                         16,

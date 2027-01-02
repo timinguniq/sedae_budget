@@ -89,6 +89,23 @@ void main() {
     expect(find.textContaining('0원 더'), findsNothing);
   });
 
+  // 이전에는 제목만 남은 빈 화면에 '또래 0%' 저축률 막대가 보였다.
+  testWidgets('또래가 모자라 통계가 비어 있으면 집계 중이라고만 보인다', (tester) async {
+    await _pumpCompare(
+      tester,
+      peer: const PeerStats(
+        ageGroup: AgeGroup.thirties,
+        avgMonthlyExpense: 0,
+        avgSavingsRate: 0,
+        avgByCategory: {},
+        samples: [],
+      ),
+    );
+    expect(find.text('또래 평균 집계 중'), findsOneWidget);
+    expect(find.text('0%'), findsNothing);
+    expect(find.text('항목별 차이'), findsNothing);
+  });
+
   testWidgets('또래 평균이 없는 항목은 항목별 차이에서 뺀다', (tester) async {
     await _pumpCompare(tester, peer: _peer());
     expect(find.text(BudgetCategory.groceries.label), findsOneWidget);

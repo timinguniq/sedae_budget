@@ -4,6 +4,7 @@ import 'package:sedae_budget/presentation/widget/common/won_text.dart';
 import 'package:sedae_budget/theme/theme.dart';
 
 /// 세대별 월평균 지출 막대 차트: 막대 위 금액 라벨 + 하단 구분선 + 세대 라벨. 내 나이대(myGroup)는 코랄 800.
+/// 평균이 0이거나 빠진 나이대는 또래가 모자란 것이라 금액 대신 '—'를 쓴다.
 class GenerationAvgChart extends StatelessWidget {
   const GenerationAvgChart({
     super.key,
@@ -39,7 +40,7 @@ class GenerationAvgChart extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     Text(
-                      WonText.short.of(v),
+                      v == 0 ? '—' : WonText.short.of(v),
                       style: (isMe ? typo.w800(10) : typo.w700(9)).copyWith(
                         color: isMe ? coral : faint,
                       ),

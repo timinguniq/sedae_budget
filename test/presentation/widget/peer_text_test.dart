@@ -87,6 +87,7 @@ void main() {
       savingsBars: (mine: 0, peer: 1),
     );
     expect(const PeerUnavailable().heroPill, isNull);
+    expect(const PeerPending().heroPill, (arrow: null, text: '또래 평균 집계 중'));
     expect(const PeerEmptyMonth().heroPill, (
       arrow: null,
       text: '내역을 추가하면 비교가 시작돼요',

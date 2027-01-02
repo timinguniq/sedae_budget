@@ -19,12 +19,14 @@ bool _mayHaveChanged(Result<Object?> res) =>
 
 /// 보고 있는 달. 모든 탭이 함께 본다. 이번 달보다 뒤로, 2020년 1월보다 앞으로는 가지 않는다(규칙은 [YearMonth]).
 class SelectedMonthNotifier extends Notifier<YearMonth> {
+  /// 보고 있는 달을 정한 때에 그 달이 이번 달이었는가.
+  var _onCurrentMonth = true;
+
   @override
   YearMonth build() => YearMonth.of(today);
 
   /// 오늘. 이 viewmodel은 시계를 여기서만 읽는다. 화면은 시계를 직접 읽지 않고, 오늘이 필요한 규칙에 이 값을 넘긴다.
-  /// 부를 때마다 읽으므로 자정을 넘겨도 새 오늘이다. 다만 보고 있는 달은 처음 만들 때 한 번 정하므로,
-  /// 앱을 켜 둔 채 달이 바뀌면 보고 있는 달과 그 이름은 새 달로 바뀌지 않는다.
+  /// 부를 때마다 읽으므로 자정을 넘겨도 새 오늘이다. 보고 있는 달은 [catchUp]이 새 달로 옮긴다.
   DateTime get today => DateTime.now();
 
   /// 다음 달로 갈 수 있는가(보고 있는 달이 이번 달보다 앞이다).
@@ -34,11 +36,22 @@ class SelectedMonthNotifier extends Notifier<YearMonth> {
   bool get canGoPrevious => state.canGoPrevious;
 
   void prev() {
-    if (canGoPrevious) state = state.previous;
+    if (canGoPrevious) _show(state.previous);
   }
 
   void next() {
-    if (canGoNext) state = state.next;
+    if (canGoNext) _show(state.next);
+  }
+
+  /// 이번 달을 보고 있는 동안 달이 바뀌었으면 새 이번 달로 옮긴다. 지난 달을 골라 보고 있었으면 그대로 둔다.
+  /// 앱으로 돌아올 때와 새 거래를 적기 전에 부른다.
+  void catchUp() {
+    if (_onCurrentMonth) _show(YearMonth.of(today));
+  }
+
+  void _show(YearMonth month) {
+    state = month;
+    _onCurrentMonth = month.isCurrent(today);
   }
 }
 

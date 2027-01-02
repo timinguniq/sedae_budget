@@ -34,12 +34,14 @@ Future<void> _pump(
   List<Transaction> transactions, {
   List<CustomCategory> customs = const [],
   void Function(ServerFaults faults)? faults,
+  PeerStats? peer,
   double height = 844,
 }) async {
   final server = await t.seedServer(
     profile: noIncomeProfile,
     categories: customs,
     transactions: transactions,
+    peerStats: peer == null ? null : (_) => peer,
   );
   faults?.call(server.faults);
   await t.pumpPage(
@@ -130,6 +132,24 @@ void main() {
     ], faults: (f) => f.fail('GET', '/v1/peer', reason: FailureReason.server));
 
     expect(find.byType(CategoryDonut), findsOneWidget);
+    expect(find.byType(CategoryRow), findsOneWidget);
+    expect(find.byType(Switch), findsNothing);
+  });
+
+  // 또래가 모자라 통계가 비어 있으면 켜도 달라질 것이 없다.
+  testWidgets('또래 통계가 비어 있으면 또래 토글은 없다', (tester) async {
+    await _pump(
+      tester,
+      [_expense(10000, BudgetCategory.transport, 5)],
+      peer: const PeerStats(
+        ageGroup: AgeGroup.thirties,
+        avgMonthlyExpense: 0,
+        avgSavingsRate: 0,
+        avgByCategory: {},
+        samples: [],
+      ),
+    );
+
     expect(find.byType(CategoryRow), findsOneWidget);
     expect(find.byType(Switch), findsNothing);
   });

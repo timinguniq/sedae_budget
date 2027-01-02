@@ -77,6 +77,39 @@ void main() {
 
   // 이전에는 지출 0원인 달을 비교 탭은 '내역을 추가하면…'으로, 홈은 '100% 덜·상위 100%'로,
   // 리포트는 '또래 상위 100%'로 서로 다르게 말했다.
+  // 서버는 또래가 적으면(10명 미만) 0과 빈 값을 준다. 이전에는 저축률만 '또래 평균 0%'로 견줬다.
+  test('또래 통계가 비어 있으면 아직 모으는 중이라 견주지 않는다', () {
+    const pending = PeerStats(
+      ageGroup: AgeGroup.thirties,
+      avgMonthlyExpense: 0,
+      avgSavingsRate: 0,
+      avgByCategory: {},
+      samples: [],
+    );
+    expect(
+      _overview([
+        _expense(100000, BudgetCategory.groceries),
+      ], peer: pending).standing,
+      isA<PeerPending>(),
+    );
+    // 내역을 더 적어도 비교가 시작되지 않으므로 빈 달보다 먼저다.
+    expect(_overview([], peer: pending).standing, isA<PeerPending>());
+  });
+
+  test('또래 월평균만 있어도 총지출은 견준다', () {
+    const onlyTotal = PeerStats(
+      ageGroup: AgeGroup.thirties,
+      avgMonthlyExpense: 200000,
+      avgSavingsRate: 0.2,
+      avgByCategory: {},
+      samples: [],
+    );
+    final o = _overview([
+      _expense(100000, BudgetCategory.groceries),
+    ], peer: onlyTotal);
+    expect(_compared(o).total?.percent, -50);
+  });
+
   test('빈 달(지출 0원)은 또래와 견주지 않는다', () {
     final o = _overview(
       [_income(3000000)],

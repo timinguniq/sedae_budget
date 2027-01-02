@@ -24,7 +24,7 @@ class SavingsComparison {
 /// 두 막대의 길이. 큰 쪽이 1이고 음수는 0이다.
 typedef BarPair = ({double mine, double peer});
 
-/// 이달을 또래와 견준 상황. 화면은 이 셋 중 무엇인지로 갈라 그린다.
+/// 이달을 또래와 견준 상황. 화면은 이 넷 중 무엇인지로 갈라 그린다.
 sealed class PeerStanding {
   const PeerStanding();
 }
@@ -32,6 +32,11 @@ sealed class PeerStanding {
 /// 또래 통계를 못 읽었다. 비교가 모두 없다.
 final class PeerUnavailable extends PeerStanding {
   const PeerUnavailable();
+}
+
+/// 또래가 모자라 통계가 아직 비어 있다([PeerStatsX.isEmpty]). 비교가 모두 없다.
+final class PeerPending extends PeerStanding {
+  const PeerPending();
 }
 
 /// 빈 달(지출 0원)이라 또래와 견주지 않는다.
@@ -79,8 +84,8 @@ typedef AnalysisRow = ({
 /// 이달 개요: 보고 있는 달([month])을 또래([peer])와 견준 결과.
 ///
 /// 달을 보여주는 화면(홈·비교·내역·리포트·분석)은 무엇을 또래와 견줄지, 무엇을 뺄지를 모두 여기서 읽는다.
-/// - 달 전체의 상황은 [standing]이다: 또래 통계를 못 읽음 · 빈 달(지출 0원 — 또래와 견주지 않는다) · 견줌.
-///   못 읽었거나 빈 달이면 분류별·가장 큰 차이 비교도 없다. 내 값은 [month]로 그대로 보인다.
+/// - 달 전체의 상황은 [standing]이다: 또래 통계를 못 읽음 · 통계가 아직 빔 · 빈 달(지출 0원 — 또래와 견주지
+///   않는다) · 견줌. 견주지 않았으면 분류별·가장 큰 차이 비교도 없다. 내 값은 [month]로 그대로 보인다.
 /// - 또래 값이 없는 항목(평균 0·빠짐)은 그 비교만 없다([PeerComparison.of]).
 class MonthOverview {
   MonthOverview({required this.month, this.peer});
@@ -93,10 +98,10 @@ class MonthOverview {
 
   /// 이달을 또래와 견준 상황.
   late final PeerStanding standing = () {
-    final p = _comparable;
-    if (p == null) {
-      return peer == null ? const PeerUnavailable() : const PeerEmptyMonth();
-    }
+    final p = peer;
+    if (p == null) return const PeerUnavailable();
+    if (p.isEmpty) return const PeerPending();
+    if (month.expense == 0) return const PeerEmptyMonth();
     final total = p.compareTotal(month.expense);
     final savings = SavingsComparison(
       mine: month.savingsRate,

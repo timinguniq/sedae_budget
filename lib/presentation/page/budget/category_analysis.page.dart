@@ -104,8 +104,8 @@ class _CategoryAnalysisPageState extends ConsumerState<CategoryAnalysisPage> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    // 또래 비교 토글 (디자인 42×24 코랄 토글 — 테마 Switch를 축소). 또래 통계가 없으면 뺀다.
-                    if (o.standing is! PeerUnavailable) ...[
+                    // 또래 비교 토글 (디자인 42×24 코랄 토글 — 테마 Switch를 축소). 또래 통계가 없거나 비었으면 뺀다.
+                    if (o.standing case PeerCompared() || PeerEmptyMonth()) ...[
                       Row(
                         children: [
                           Text(

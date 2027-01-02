@@ -211,6 +211,40 @@ void main() {
     expect(find.text('이달의 발견'), findsOneWidget);
   });
 
+  // 모자란 것은 또래인데, 이전에는 내 지출이 모자란 것처럼 말했다.
+  testWidgets('또래가 모자라 통계가 비어 있으면 이달의 발견은 집계 중이다', (tester) async {
+    await _pumpReport(
+      tester,
+      peer: const PeerStats(
+        ageGroup: AgeGroup.thirties,
+        avgMonthlyExpense: 0,
+        avgSavingsRate: 0,
+        avgByCategory: {},
+        samples: [],
+      ),
+    );
+    expect(find.text('또래 평균 집계 중'), findsOneWidget);
+    expect(find.textContaining('아직 분석할 지출이'), findsNothing);
+  });
+
+  // 서버는 또래가 적은 나이대의 평균을 0으로 준다. 이전에는 한 푼도 안 쓰는 세대처럼 '0'으로 보였다.
+  testWidgets('세대별 평균이 없는 나이대는 — 로 보인다', (tester) async {
+    await tester.pumpPart(
+      const GenerationAvgChart(
+        myGroup: AgeGroup.thirties,
+        avgByGroup: {
+          AgeGroup.teens: 0,
+          AgeGroup.twenties: 1900000,
+          AgeGroup.thirties: 2600000,
+          AgeGroup.forties: 3200000,
+          AgeGroup.fiftiesPlus: 2800000,
+        },
+      ),
+    );
+    expect(find.text('—'), findsOneWidget);
+    expect(find.text('0'), findsNothing);
+  });
+
   // 이전에는 세대별 평균을 못 읽으면 그 카드가 아무 말 없이 비었다.
   testWidgets('세대별 평균을 못 읽으면 이유와 다시 시도를 보여주고, 다시 시도하면 그린다', (tester) async {
     await _pumpReport(

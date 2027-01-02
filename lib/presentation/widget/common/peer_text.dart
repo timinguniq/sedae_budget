@@ -7,7 +7,7 @@ import 'package:sedae_budget/theme/theme.dart';
 /// 또래 통계를 못 읽었을 때 보여줄 문구.
 const peerUnavailableText = '또래 통계를 불러오지 못했어요';
 
-/// 또래 평균이 없을 때(집계 중) 홈 요약의 문구.
+/// 또래 평균이 없을 때(집계 중)의 문구.
 const peerPendingText = '또래 평균 집계 중';
 
 /// 빈 달(지출 0원)에 비교 대신 보여줄 문구.
@@ -150,6 +150,7 @@ extension PeerStandingText on PeerStanding {
   /// 홈 요약 pill. 또래 통계를 못 읽었으면 pill이 없다(null).
   PeerPill? get heroPill => switch (this) {
     PeerUnavailable() => null,
+    PeerPending() => (arrow: null, text: peerPendingText),
     PeerEmptyMonth() => (arrow: null, text: emptyMonthText),
     PeerCompared(:final total?) => (
       arrow: total.arrow,
