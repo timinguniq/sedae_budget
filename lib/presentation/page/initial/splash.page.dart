@@ -73,8 +73,8 @@ class _SplashPageState extends ConsumerState<SplashPage> {
   }
 
   Future<void> appInitialize() async {
-    // 실행 횟수를 세고, N번째면 스플래시 동안 전면 광고를 미리 로드한다.
-    final launchAd = ref.read(launchInterstitialProvider);
+    // 실행 횟수를 세고, N번째면 스플래시 동안 앱 오프닝 광고를 받는다.
+    final launchAd = ref.read(launchAdProvider);
     await launchAd.onAppLaunched();
     final appStatus = ref.read(appStatusProvider.future); // 브랜딩과 함께 점검·업데이트 판정
     await Future.delayed(const Duration(milliseconds: _animationTime));
@@ -95,15 +95,14 @@ class _SplashPageState extends ConsumerState<SplashPage> {
       // 실패도 행선지가 있다(연결 안 됨 화면).
     }
     if (!mounted) return;
-    // 이 화면은 이동하면 사라져 ref를 쓸 수 없으므로, 광고를 기다린 뒤의 세션은 앱의 컨테이너에서 읽는다.
-    final container = ProviderScope.containerOf(context, listen: false);
+    // 앱 오프닝 광고는 이 화면 위에서만 띄우고, 닫으면 이동한다(홈이 보인 뒤에 띄우면 AdMob 정책에 어긋난다).
+    // 홈으로 갈 때(세션 준비됨)만, 광고를 받기를 기다린 뒤에도 준비됨일 때만 띄운다. 아니면 이번 실행에는 띄우지 않는다.
+    // 받은 광고는 쓰이지 않은 채 광고 서비스에 남고(다음 로드가 정리한다), 다음 N번째 실행에 다시 띄운다.
     bool sessionReady() =>
-        container.read(sessionGateProvider) == SessionGate.ready;
+        mounted && ref.read(sessionGateProvider) == SessionGate.ready;
+    if (sessionReady()) await launchAd.showIfDue(stillWanted: sessionReady);
+    if (!mounted) return;
     // 어디로 갈지(로그인·온보딩·연결 안 됨·홈)는 전역 가드(sessionRedirect)가 정한다.
     context.goHome();
-    // 전면 광고는 홈에 닿을 때(세션 준비됨)만, 로드를 기다린 뒤에도 세션이 준비됨일 때만 띄운다. 가드가 로그인·온보딩·
-    // 연결 안 됨으로 보내거나 기다리는 동안 세션이 끝나면 이번 실행에는 띄우지 않는다. 로드한 광고는 쓰이지 않은 채
-    // 광고 서비스에 남고(다음 로드가 정리한다), 실행 카운트는 이미 0으로 돌아가 다음 N번째 실행에 다시 띄운다.
-    if (sessionReady()) await launchAd.showIfDue(stillWanted: sessionReady);
   }
 }

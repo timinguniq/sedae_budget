@@ -21,17 +21,22 @@ export 'app_tester.dart';
 export 'stub_server.dart';
 
 /// 광고 SDK 없이 호출 횟수만 기록하는 fake. 배너는 [banner]의 결과(기본은 실패 null),
-/// 전면은 [interstitial]의 결과를 따른다.
+/// 앱 오프닝 광고는 [appOpen]의 결과를 따르고, [closed]가 끝날 때 닫힌다(기본은 바로).
 class FakeAdService implements AdService {
-  FakeAdService({Future<bool>? interstitial, Future<LoadedBanner?>? banner})
-    : _interstitial = interstitial ?? Future.value(true),
-      _banner = banner ?? Future.value();
+  FakeAdService({
+    Future<bool>? appOpen,
+    Future<LoadedBanner?>? banner,
+    Future<void>? closed,
+  }) : _appOpen = appOpen,
+       _closed = closed,
+       _banner = banner ?? Future.value();
 
-  final Future<bool> _interstitial;
+  final Future<bool>? _appOpen;
+  final Future<void>? _closed;
   final Future<LoadedBanner?> _banner;
   int loadBannerCalls = 0;
-  int loadInterstitialCalls = 0;
-  int showInterstitialCalls = 0;
+  int loadAppOpenCalls = 0;
+  int showAppOpenCalls = 0;
 
   @override
   Future<void> initialize() async {}
@@ -43,13 +48,16 @@ class FakeAdService implements AdService {
   }
 
   @override
-  Future<bool> loadInterstitial() {
-    loadInterstitialCalls++;
-    return _interstitial;
+  Future<bool> loadAppOpen() async {
+    loadAppOpenCalls++;
+    return await _appOpen ?? true;
   }
 
   @override
-  Future<void> showInterstitial() async => showInterstitialCalls++;
+  Future<void> showAppOpen() async {
+    showAppOpenCalls++;
+    await _closed;
+  }
 }
 
 /// 점검·업데이트 판정 재료 fake. 기본은 원격 정보 없음(= 쓸 수 있음).
@@ -88,7 +96,7 @@ Future<ThemeModeStore> fakeThemeModeStore() async {
 
 /// 테스트용 ProviderContainer. 앱과 같은 [appContainer]로 만들어 같은 정책(재시도 등)으로 돈다.
 /// 서버는 [server](Stub, 기본은 로그인 전의 빈 서버)이고, 서버 밖의 재료(광고·원격 설정·테마 저장소·앱 종료)만 fake로 바꾼다.
-/// 광고는 기본으로 [FakeAdService](배너 없음)다. 전면 광고 정책·테마 저장소는 SharedPreferences를 기다려야 만들 수 있어,
+/// 광고는 기본으로 [FakeAdService](배너 없음)다. 앱 오프닝 광고 정책·테마 저장소는 SharedPreferences를 기다려야 만들 수 있어,
 /// 그것을 읽는 설정 화면의 테스트는 [fakeThemeModeStore]를 넘기고, 앱 전체를 켜는 테스트는 [fakeAppContainer]를 쓴다.
 ///
 /// 오늘이 바뀌는 상황은 [clock]으로 만든다(기본은 기기 시계).
@@ -98,7 +106,7 @@ Future<ThemeModeStore> fakeThemeModeStore() async {
 ProviderContainer fakeContainer({
   StubServer? server,
   AdService? adService,
-  LaunchInterstitial? launchInterstitial,
+  LaunchAd? launchAd,
   AppStatusSource? appStatusSource,
   ThemeModeStore? themeModeStore,
   void Function()? exitApp,
@@ -113,8 +121,7 @@ ProviderContainer fakeContainer({
       categoryRepositoryProvider.overrideWithValue(s.categories),
       peerStatsRepositoryProvider.overrideWithValue(s.peerStats),
       adServiceProvider.overrideWithValue(adService ?? FakeAdService()),
-      if (launchInterstitial != null)
-        launchInterstitialProvider.overrideWithValue(launchInterstitial),
+      if (launchAd != null) launchAdProvider.overrideWithValue(launchAd),
       appStatusSourceProvider.overrideWithValue(
         appStatusSource ?? FakeAppStatusSource(),
       ),
@@ -131,7 +138,7 @@ ProviderContainer fakeContainer({
 }
 
 /// 앱 전체를 켜는 테스트(`tester.bootApp`)의 컨테이너. [fakeContainer]에 SharedPreferences를 기다려야 하는 재료
-/// (전면 광고 정책·테마 저장소)까지 채운다. [themeMode]는 전에 고른 테마, [launches]는 전에 앱을 켠 횟수다.
+/// (앱 오프닝 광고 정책·테마 저장소)까지 채운다. [themeMode]는 전에 고른 테마, [launches]는 전에 앱을 켠 횟수다.
 Future<ProviderContainer> fakeAppContainer({
   StubServer? server,
   FakeAdService? adService,
@@ -141,9 +148,7 @@ Future<ProviderContainer> fakeAppContainer({
   int launches = 0,
   DateTime Function()? clock,
 }) async {
-  SharedPreferences.setMockInitialValues({
-    LaunchInterstitial.prefsKey: launches,
-  });
+  SharedPreferences.setMockInitialValues({LaunchAd.prefsKey: launches});
   final prefs = await SharedPreferences.getInstance();
   final themeModeStore = ThemeModeStore(prefs);
   await themeModeStore.write(themeMode);
@@ -151,7 +156,7 @@ Future<ProviderContainer> fakeAppContainer({
   return fakeContainer(
     server: server,
     adService: ads,
-    launchInterstitial: LaunchInterstitial(prefs, ads),
+    launchAd: LaunchAd(prefs, ads),
     appStatusSource: appStatusSource,
     themeModeStore: themeModeStore,
     exitApp: exitApp,

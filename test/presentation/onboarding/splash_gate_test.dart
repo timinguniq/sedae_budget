@@ -6,6 +6,7 @@ import 'package:sedae_budget/core/ads/index.dart';
 import 'package:sedae_budget/core/app_config/remote_config.dart';
 import 'package:sedae_budget/entity/entity.dart';
 import 'package:sedae_budget/presentation/page/initial/splash.page.dart';
+import 'package:sedae_budget/presentation/page/login/login.page.dart';
 import 'package:sedae_budget/presentation/page/login/login.view_model.dart';
 import 'package:sedae_budget/presentation/page/main/main_shell.dart';
 import 'package:sedae_budget/presentation/page/onboarding/profile.view_model.dart';
@@ -44,17 +45,48 @@ void main() {
     return container;
   }
 
-  Future<int?> launchCount() async => (await SharedPreferences.getInstance())
-      .getInt(LaunchInterstitial.prefsKey);
+  Future<int?> launchCount() async =>
+      (await SharedPreferences.getInstance()).getInt(LaunchAd.prefsKey);
 
-  testWidgets('4번 켠 뒤(5번째 실행) → 홈 진입 후 전면 광고를 띄우고 카운트를 0으로', (t) async {
+  testWidgets('4번 켠 뒤(5번째 실행) → 앱 오프닝 광고를 띄우고 카운트를 0으로', (t) async {
     await boot(t);
     expect(find.byType(MainShell), findsOneWidget);
-    expect(ads.showInterstitialCalls, 1);
+    expect(ads.showAppOpenCalls, 1);
     expect(await launchCount(), 0);
   });
 
-  // 이전에는 가드가 로그인·온보딩으로 보내도 그 화면 위에 전면 광고를 띄웠다.
+  // 앱 오프닝 광고는 시작 화면 위에서만 띄울 수 있다(AdMob 정책). 홈이 보인 뒤에 띄우면 안 된다.
+  testWidgets('광고는 스플래시 위에 뜨고, 닫아야 홈으로 간다', (t) async {
+    final closed = Completer<void>();
+    ads = FakeAdService(closed: closed.future);
+    await boot(t, staysOnSplash: true);
+    await t.pump(const Duration(seconds: 1));
+    expect(ads.showAppOpenCalls, 1);
+    expect(find.byType(SplashPage), findsOneWidget);
+    expect(find.byType(MainShell), findsNothing);
+
+    closed.complete();
+    await t.settle();
+    expect(find.byType(MainShell), findsOneWidget);
+  });
+
+  testWidgets('광고를 3초 안에 받지 못하면 띄우지 않고 홈으로 간다', (t) async {
+    final load = Completer<bool>();
+    ads = FakeAdService(appOpen: load.future);
+    await boot(t, staysOnSplash: true);
+    await t.pump(const Duration(milliseconds: 2500)); // 스플래시가 끝나고 2.9초
+    await t.pump();
+    expect(find.byType(MainShell), findsNothing);
+    await t.pump(const Duration(milliseconds: 200));
+    await t.pump();
+    expect(find.byType(MainShell), findsOneWidget);
+
+    load.complete(true); // 홈에 간 뒤에 받았다
+    await t.settle();
+    expect(ads.showAppOpenCalls, 0);
+  });
+
+  // 이전에는 가드가 로그인·온보딩으로 보내도 그 화면 위에 앱 오프닝 광고를 띄웠다.
   // 홈에 닿지 않는 실행이면 그 실행에는 광고를 띄우지 않는다(카운트는 이미 0으로 돌아갔다).
   for (final (name, seed) in [
     ('로그아웃', (WidgetTester t) => t.seedServer(provider: null)),
@@ -65,37 +97,35 @@ void main() {
           (await t.seedServer(profile: _profile))..faults.fail('GET', '/v1/me'),
     ),
   ]) {
-    testWidgets('5번째 실행이어도 $name 상태면 전면 광고를 띄우지 않는다', (t) async {
+    testWidgets('5번째 실행이어도 $name 상태면 앱 오프닝 광고를 띄우지 않는다', (t) async {
       await boot(t, server: await seed(t));
-      expect(ads.showInterstitialCalls, 0);
+      expect(ads.showAppOpenCalls, 0);
       expect(await launchCount(), 0);
     });
   }
 
-  // 광고 로드는 최대 5초를 기다린다. 그동안 세션이 끝나면(401·로그아웃) 가드가 로그인 화면으로 보내므로 그 위에 띄우지 않는다.
-  testWidgets('5번째 실행에서 광고를 로드하는 동안 세션이 끝나면 전면 광고를 띄우지 않는다', (t) async {
+  // 광고를 받는 동안 세션이 끝나면(401·로그아웃) 홈이 아니라 로그인 화면으로 가므로 띄우지 않는다.
+  testWidgets('5번째 실행에서 광고를 로드하는 동안 세션이 끝나면 앱 오프닝 광고를 띄우지 않는다', (t) async {
     final load = Completer<bool>();
-    ads = FakeAdService(interstitial: load.future);
+    ads = FakeAdService(appOpen: load.future);
     final server = await t.seedServer(profile: _profile);
-    final c = await boot(t, server: server);
-    expect(find.byType(MainShell), findsOneWidget);
+    final c = await boot(t, server: server, staysOnSplash: true);
     expect(c.read(sessionGateProvider), SessionGate.ready);
 
-    await t.pump(const Duration(seconds: 1)); // 로드는 시간이 걸리고, 그동안 스플래시는 사라진다
-    expect(find.byType(SplashPage), findsNothing);
     await t.untilDone(server.expireSession()); // 서버가 저장된 토큰을 거부(401) → 로그아웃
     await t.pump();
     expect(c.read(sessionGateProvider), SessionGate.signedOut);
 
     load.complete(true); // 이제야 로드가 끝났다
-    await t.pump();
-    expect(ads.showInterstitialCalls, 0);
+    await t.settle();
+    expect(ads.showAppOpenCalls, 0);
+    expect(find.byType(LoginPage), findsOneWidget);
   });
 
   // 스플래시가 끝날 때 홈으로 가지 않은 실행(로그인 화면 등)은, 로드를 기다리는 동안 로그인해 준비됨이 돼도 띄우지 않는다.
   testWidgets('5번째 실행에서 로그아웃 상태였으면 광고를 로드하는 동안 준비됨이 돼도 띄우지 않는다', (t) async {
     final load = Completer<bool>();
-    ads = FakeAdService(interstitial: load.future);
+    ads = FakeAdService(appOpen: load.future);
     final c = await boot(t, server: await t.seedServer(provider: null));
     expect(c.read(sessionGateProvider), SessionGate.signedOut);
 
@@ -105,14 +135,14 @@ void main() {
 
     load.complete(true);
     await t.settle();
-    expect(ads.showInterstitialCalls, 0);
+    expect(ads.showAppOpenCalls, 0);
   });
 
-  testWidgets('5번째가 아니면 전면 광고를 띄우지 않는다', (t) async {
+  testWidgets('5번째가 아니면 앱 오프닝 광고를 띄우지 않는다', (t) async {
     await boot(t, launches: 0);
     expect(find.byType(MainShell), findsOneWidget);
-    expect(ads.loadInterstitialCalls, 0);
-    expect(ads.showInterstitialCalls, 0);
+    expect(ads.loadAppOpenCalls, 0);
+    expect(ads.showAppOpenCalls, 0);
     expect(await launchCount(), 1);
   });
 
@@ -146,6 +176,6 @@ void main() {
 
     expect(exited, 1);
     expect(find.byType(MainShell), findsNothing);
-    expect(ads.showInterstitialCalls, 0);
+    expect(ads.showAppOpenCalls, 0);
   });
 }

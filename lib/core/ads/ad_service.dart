@@ -9,11 +9,11 @@ abstract interface class AdService {
   /// 배너(320×100) 로드. 실패하면 null. 돌려받은 배너는 쓰는 쪽이 [LoadedBanner.dispose] 한다.
   Future<LoadedBanner?> loadBanner();
 
-  /// 전면 광고 로드. 로드됐으면 true. 이후 [showInterstitial]로 띄운다.
-  Future<bool> loadInterstitial();
+  /// 앱 오프닝 광고 로드. 로드됐으면 true. 이후 [showAppOpen]로 띄운다.
+  Future<bool> loadAppOpen();
 
-  /// 로드해 둔 전면 광고를 띄운다. 없으면 아무것도 안 한다.
-  Future<void> showInterstitial();
+  /// 로드해 둔 앱 오프닝 광고를 띄우고 닫힐 때까지 기다린다. 없으면 아무것도 안 한다.
+  Future<void> showAppOpen();
 }
 
 /// 광고를 지원하지 않는 플랫폼(web)·테스트용 Null Object.
@@ -27,10 +27,10 @@ class NoAdService implements AdService {
   Future<LoadedBanner?> loadBanner() async => null;
 
   @override
-  Future<bool> loadInterstitial() async => false;
+  Future<bool> loadAppOpen() async => false;
 
   @override
-  Future<void> showInterstitial() async {}
+  Future<void> showAppOpen() async {}
 }
 
 /// 로드된 배너. SDK 타입 대신 크기·그릴 위젯·해제만 내보낸다. 쓰는 쪽이 [dispose] 한다.

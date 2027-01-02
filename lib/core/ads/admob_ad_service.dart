@@ -10,7 +10,7 @@ final _logger = CustomLogger.create(tag: 'AdMob');
 /// google_mobile_ads 구현. 로드 전에 초기화가 끝나 있도록 [initialize]를 안에서 기다린다.
 class AdMobAdService implements AdService {
   Future<void>? _initialized;
-  InterstitialAd? _interstitial;
+  AppOpenAd? _appOpen;
 
   @override
   Future<void> initialize() => _initialized ??= _initialize();
@@ -58,53 +58,65 @@ class AdMobAdService implements AdService {
   }
 
   @override
-  Future<bool> loadInterstitial() async {
+  Future<bool> loadAppOpen() async {
+    if (AdUnitIds.appOpen.isEmpty) return false;
     await initialize();
-    final previous = _interstitial;
-    _interstitial = null;
+    final previous = _appOpen;
+    _appOpen = null;
     if (previous != null) await _dispose(previous);
 
     final loaded = Completer<bool>();
     try {
-      await InterstitialAd.load(
-        adUnitId: AdUnitIds.interstitial,
+      await AppOpenAd.load(
+        adUnitId: AdUnitIds.appOpen,
         request: const AdRequest(),
-        adLoadCallback: InterstitialAdLoadCallback(
+        adLoadCallback: AppOpenAdLoadCallback(
           onAdLoaded: (ad) {
-            _interstitial = ad;
+            _appOpen = ad;
             loaded.complete(true);
           },
           onAdFailedToLoad: (err) {
-            _logger.w('전면 광고 로드 실패: $err');
+            _logger.w('앱 오프닝 광고 로드 실패: $err');
             loaded.complete(false);
           },
         ),
       );
     } catch (e, s) {
-      _logger.w('전면 광고 로드 예외: $e', stackTrace: s);
+      _logger.w('앱 오프닝 광고 로드 예외: $e', stackTrace: s);
       if (!loaded.isCompleted) loaded.complete(false);
     }
     return loaded.future;
   }
 
   @override
-  Future<void> showInterstitial() async {
-    final ad = _interstitial;
+  Future<void> showAppOpen() async {
+    final ad = _appOpen;
     if (ad == null) return;
-    _interstitial = null;
+    _appOpen = null;
+    final shown = Completer<void>();
+    final closed = Completer<void>();
+    void done(Completer<void> c) {
+      if (!c.isCompleted) c.complete();
+    }
+
     ad.fullScreenContentCallback = FullScreenContentCallback(
-      onAdDismissedFullScreenContent: (ad) => unawaited(_dispose(ad)),
-      onAdFailedToShowFullScreenContent: (ad, err) {
-        _logger.w('전면 광고 표시 실패: $err');
-        unawaited(_dispose(ad));
+      onAdShowedFullScreenContent: (_) => done(shown),
+      onAdDismissedFullScreenContent: (_) => done(closed),
+      onAdFailedToShowFullScreenContent: (_, err) {
+        _logger.w('앱 오프닝 광고 표시 실패: $err');
+        done(shown);
+        done(closed);
       },
     );
     try {
       await ad.show();
+      // 띄울 화면이 없으면 SDK는 띄우지도 알리지도 않는다. 그때 시작 화면에 갇히지 않게 한다.
+      await shown.future.timeout(const Duration(seconds: 2));
+      await closed.future;
     } catch (e, s) {
-      _logger.w('전면 광고 표시 예외: $e', stackTrace: s);
-      await _dispose(ad);
+      _logger.w('앱 오프닝 광고 표시 예외: $e', stackTrace: s);
     }
+    await _dispose(ad);
   }
 
   Future<void> _dispose(Ad ad) async {
