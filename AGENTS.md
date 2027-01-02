@@ -9,6 +9,7 @@ Claude Code와 Codex가 함께 읽는 **작업 지침**이다. 두 도구 모두
 - 테스트 규칙: `test/README.md`
 - 하네스(검사·훅·CI) 설명과 실패 해결법: `docs/harness.md`
 - 소셜 로그인 키 준비: `docs/social-login.md`
+- 출시 전에 할 일: `docs/release.md`
 
 ---
 
