@@ -1,1 +1,3 @@
 #include "Generated.xcconfig"
+// 소셜 로그인 키(docs/social-login.md). 파일이 없으면 빈 값이다.
+#include? "../../social.env"

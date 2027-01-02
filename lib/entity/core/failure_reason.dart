@@ -25,6 +25,9 @@ enum FailureReason {
   /// 서버가 처리하지 못했다.
   server,
 
+  /// 사용자가 그만뒀다(소셜 로그인 창을 닫는 등). 실패로 알리지 않는다.
+  canceled,
+
   /// 분류되지 않은 실패.
   unknown,
 }

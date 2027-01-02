@@ -32,6 +32,11 @@ String failureMessage(UserAction action, Object error) {
   if (action.unsure case final unsure? when failure?.mayHaveApplied ?? false) {
     return '$unsure. 다시 시도해 주세요';
   }
+  // 로그인하다 받은 401은 서버가 소셜 로그인을 믿지 않았다는 뜻이다. 세션이 없다는 말이 아니다.
+  if (action == UserAction.signIn &&
+      failure?.reason == FailureReason.unauthorized) {
+    return '${action.failed}. 소셜 로그인을 확인하지 못했어요. 다시 시도해 주세요';
+  }
   return '${action.failed}. ${_reason(failure)}';
 }
 
@@ -51,6 +56,7 @@ String _reason(ErrorResult? failure) {
     FailureReason.conflict => '이미 같은 항목이 있어요',
     FailureReason.invalid => '입력한 값을 확인해 주세요',
     FailureReason.unauthorized => '로그인이 필요해요',
+    FailureReason.canceled => '취소했어요',
     FailureReason.unknown => _unknown,
   };
 }

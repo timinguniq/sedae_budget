@@ -265,6 +265,7 @@ void main() {
             // 이유를 정한다.
             p == 'lib/data/repository_impl/api_call.dart' ||
             p == 'lib/core/http_client/session.dart' ||
+            p == 'lib/data/repository_impl/social_sdk_id_token_provider.dart' ||
             // 이유를 말한다.
             p == 'lib/presentation/widget/common/failure_message.dart',
       ),

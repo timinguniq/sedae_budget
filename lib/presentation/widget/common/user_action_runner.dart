@@ -16,6 +16,7 @@ mixin UserActionRunner<W extends StatefulWidget> on State<W> {
 
   /// [send]로 [action]을 보낸다. 성공하면 받은 값으로 [onSuccess]를 부른다(화면이 맨 위에 있을 때만).
   /// 실패 문구는 스낵바로 보여주고, [onFailure]를 주면 스낵바 대신 그것이 받는다(문구를 화면 안에 보일 때).
+  /// 사용자가 그만둔 것은 알리지 않는다.
   Future<void> runAction<T>(
     UserAction action,
     Future<Result<T>> Function() send, {
@@ -33,6 +34,7 @@ mixin UserActionRunner<W extends StatefulWidget> on State<W> {
       if (onTop) onSuccess?.call((res as Success<T>).data);
       return;
     }
+    if (error.reason == FailureReason.canceled) return;
     final message = failureMessage(action, error);
     if (onFailure != null) {
       onFailure(message);
