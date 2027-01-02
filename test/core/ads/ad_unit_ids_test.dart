@@ -10,10 +10,10 @@ void main() {
   test('디버그 빌드(테스트 포함)는 플랫폼별 구글 데모 단위를 쓴다', () {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     expect(AdUnitIds.banner, '${demo}6300978111');
-    expect(AdUnitIds.interstitial, '${demo}1033173712');
+    expect(AdUnitIds.appOpen, '${demo}9257395921');
 
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     expect(AdUnitIds.banner, '${demo}2934735716');
-    expect(AdUnitIds.interstitial, '${demo}4411468910');
+    expect(AdUnitIds.appOpen, '${demo}5575463023');
   });
 }

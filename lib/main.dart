@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -30,9 +31,10 @@ Future<void> main() async {
         configureAppStatusDependencies();
         unawaited(locator<AdService>().initialize()); // 부팅을 막지 않고 미리 워밍업
 
-        // Firebase는 아직 초기화하지 않는다(firebase_options.dart 없음). 그래서 아래 설정은 실패하고,
-        // 실패하면 건너뛴다.
+        // 설정은 네이티브 파일(google-services.json·GoogleService-Info.plist)에서 읽는다(docs/release.md).
+        // 파일이 없으면 실패하고, 그러면 Firebase 없이 켠다.
         try {
+          await Firebase.initializeApp();
           FlutterError.onError =
               FirebaseCrashlytics.instance.recordFlutterFatalError;
           await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(

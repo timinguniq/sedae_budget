@@ -13,6 +13,16 @@ LegalContent _load() => LegalContent.fromJson(
 void main() {
   final content = _load();
 
+  // 이전에는 담당자와 이메일이 빈칸이었고, 받지 않는 정보(직업·이메일·IDFA)를 받는다고 적었다.
+  test('앱과 서버가 실제로 다루는 정보만 적고 빈칸이 없다', () {
+    final text = File('asset/legal/legal_content.json').readAsStringSync();
+    expect(text, isNot(matches(RegExp(r'"\['))));
+    expect(text, contains('연결 해제용 토큰'));
+    for (final gone in ['직업', '전반·후반', '닉네임, 이메일', 'IDFA']) {
+      expect(text, isNot(contains(gone)));
+    }
+  });
+
   test('메타는 시행일과 버전을 합친 한 줄이다', () {
     expect(content.meta, '시행 2026. 6. 1 · 버전 1.0');
   });
@@ -60,16 +70,21 @@ void main() {
     expect(privacy.sections, hasLength(7));
 
     final table = privacy.sections.first.blocks.single as LegalTable;
-    expect(table.rows.map((r) => r.name), ['로그인', '프로필', '지출 기록', '광고']);
-    expect(table.rows.map((r) => r.badge), ['필수', '필수', '필수', '자동']);
-    expect(table.rows.first.detail, '소셜 계정 식별자, 닉네임, 이메일');
+    expect(table.rows.map((r) => r.name), [
+      '로그인',
+      '프로필',
+      '지출 기록',
+      '접속 기록',
+      '광고',
+    ]);
+    expect(table.rows.map((r) => r.badge), ['필수', '필수', '필수', '자동', '자동']);
+    expect(table.rows.first.detail, '소셜 계정 식별자, 닉네임, 연결 해제용 토큰(네이버·Apple)');
+
+    expect(table.rows[2].detail, '지출·수입의 금액, 날짜, 카테고리, 메모');
 
     final kv = privacy.sections.last.blocks.single as LegalKeyValues;
     expect(kv.rows.map((r) => r.label), ['담당', '이메일']);
-    expect(kv.rows.map((r) => r.value), [
-      '[담당자 이름]',
-      '[문의 이메일]',
-    ]); // 법률 검토 전 플레이스홀더
+    expect(kv.rows.map((r) => r.value), ['devjj', 'timing.uniq@gmail.com']);
   });
 
   test('모르는 블록 타입은 asset 오류로 드러낸다', () {

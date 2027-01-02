@@ -40,7 +40,7 @@ void configureAdDependencies(SharedPreferences prefs) {
   final ads = kIsWeb ? const NoAdService() : AdMobAdService();
   locator
     ..registerSingleton<AdService>(ads)
-    ..registerSingleton<LaunchInterstitial>(LaunchInterstitial(prefs, ads));
+    ..registerSingleton<LaunchAd>(LaunchAd(prefs, ads));
 }
 
 /// 테마 모드 저장. [prefs]는 앱을 켤 때 읽어 둔 것이라 첫 화면부터 고른 테마로 그린다.

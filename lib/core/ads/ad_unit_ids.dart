@@ -10,13 +10,15 @@ import 'package:flutter/foundation.dart';
 /// 무효 트래픽으로 계정이 정지될 수 있다. 릴리즈 빌드는 자동으로 실제 단위를 쓴다.
 abstract final class AdUnitIds {
   static String get banner => kDebugMode ? _demoBanner : _banner;
-  static String get interstitial =>
-      kDebugMode ? _demoInterstitial : _interstitial;
+
+  /// 비어 있으면 아직 단위를 만들지 않은 것이다. 그때는 띄우지 않는다.
+  static String get appOpen => kDebugMode ? _demoAppOpen : _appOpen;
 
   // AdMob 앱은 플랫폼별로 따로 등록한다. 아래는 발급받은 한 세트를 양쪽에 같이 쓴다.
   // iOS 앱을 AdMob에 별도 등록했다면 _demo*처럼 플랫폼으로 분기해 iOS 단위를 넣는다.
   static const _banner = 'ca-app-pub-9818502417467314/5645091765';
-  static const _interstitial = 'ca-app-pub-9818502417467314/6223676263';
+  static const _appOpen =
+      ''; // TODO: AdMob에서 '앱 오프닝' 단위를 만들어 적는다(docs/release.md)
 
   static bool get _isIOS => defaultTargetPlatform == TargetPlatform.iOS;
 
@@ -24,7 +26,7 @@ abstract final class AdUnitIds {
       ? 'ca-app-pub-3940256099942544/2934735716'
       : 'ca-app-pub-3940256099942544/6300978111';
 
-  static String get _demoInterstitial => _isIOS
-      ? 'ca-app-pub-3940256099942544/4411468910'
-      : 'ca-app-pub-3940256099942544/1033173712';
+  static String get _demoAppOpen => _isIOS
+      ? 'ca-app-pub-3940256099942544/5575463023'
+      : 'ca-app-pub-3940256099942544/9257395921';
 }

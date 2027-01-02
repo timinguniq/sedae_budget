@@ -108,7 +108,7 @@ class _DeletedCard extends ConsumerWidget {
             child: _MascotRow(
               mascot: const MascotDongle(size: 38),
               title: '${user.nickname} 님 계정',
-              subtitle: '닉네임 · 이메일 · 로그인 연결',
+              subtitle: '닉네임 · 로그인 연결',
               trailing: ProviderBadge(provider: user.provider),
             ),
           ),
