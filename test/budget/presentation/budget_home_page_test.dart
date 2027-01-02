@@ -228,6 +228,27 @@ void main() {
     expect(find.textContaining('또래 평균 '), findsNothing); // 저축률의 또래 비교도 뺀다
   });
 
+  // 이전에는 저축률 카드에 '또래 평균 0% · 잘 모으고 있어요'가 보였다.
+  testWidgets('또래가 모자라 통계가 비어 있으면 내 저축률만 보인다', (tester) async {
+    final server = await tester.seedServer(
+      profile: _profile,
+      transactions: _taxi(),
+      peerStats: (_) => const PeerStats(
+        ageGroup: AgeGroup.thirties,
+        avgMonthlyExpense: 0,
+        avgSavingsRate: 0,
+        avgByCategory: {},
+        samples: [],
+      ),
+    );
+    await _pumpHome(tester, fakeContainer(server: server));
+
+    expect(find.text('또래 평균 집계 중'), findsOneWidget);
+    expect(find.textContaining('이번 달 저축률'), findsOneWidget);
+    expect(find.textContaining('또래 평균 0%'), findsNothing);
+    expect(find.text('또래 중 내 지출 순위'), findsNothing);
+  });
+
   // 소득(프로필 월소득·이달 수입)이 없으면 저축률을 계산할 수 없다.
   testWidgets('소득이 없으면 저축률 카드를 보이지 않는다', (tester) async {
     final server = await tester.seedServer(

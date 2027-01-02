@@ -27,6 +27,10 @@ class PeerStats {
 typedef PeerRank = ({int rank, int total, int percentBelow, int topPercent});
 
 extension PeerStatsX on PeerStats {
+  /// 또래가 모자라 서버가 아무 값도 주지 않았는가(평균은 0, 나머지는 빈 값이다).
+  bool get isEmpty =>
+      avgMonthlyExpense <= 0 && avgByCategory.isEmpty && samples.isEmpty;
+
   /// 이달 내 지출 합계를 또래 월평균과 비교한다. 또래 값이 없으면 null.
   PeerComparison? compareTotal(int myExpense) =>
       PeerComparison.of(mine: myExpense, peer: avgMonthlyExpense);

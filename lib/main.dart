@@ -70,11 +70,33 @@ Future<void> main() async {
   );
 }
 
-class MyApp extends ConsumerWidget {
+class MyApp extends ConsumerStatefulWidget {
   const MyApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends ConsumerState<MyApp> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      // 앱을 켜 둔 채 달이 바뀌었을 수 있다.
+      onResume: () => ref.read(selectedMonthProvider.notifier).catchUp(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     // 쓰는 중에 점검·업데이트가 걸리면 지금 화면 위에 안내한다(앱을 켤 때는 스플래시가 안내한다).
     ref.listen(appStatusUpdatesProvider, (_, next) {
       final navigator = rootNavigatorKey.currentContext;

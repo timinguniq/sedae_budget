@@ -48,6 +48,46 @@ void main() {
     expect(months.canGoPrevious, isFalse);
   });
 
+  // 이전에는 보고 있는 달이 지난달에 머물러, 2월 1일에 적는 거래의 날짜가 1월 1일이 됐다.
+  group('앱을 켜 둔 채 달이 바뀌면', () {
+    test('이번 달을 보고 있었으면 새 이번 달로 옮긴다', () {
+      var now = DateTime(2027, 1, 31, 23);
+      final c = fakeContainer(clock: () => now);
+      expect(c.read(viewedMonthNameProvider), '이번 달');
+
+      now = DateTime(2027, 2, 1, 9);
+      c.read(selectedMonthProvider.notifier).catchUp();
+
+      expect(c.read(selectedMonthProvider), YearMonth.of(now));
+      expect(c.read(viewedMonthNameProvider), '이번 달');
+      expect(c.read(monthlyTransactionsProvider.notifier).newDraft().date, now);
+    });
+
+    test('지난 달을 보고 있었으면 그대로 둔다', () {
+      var now = DateTime(2027, 1, 31, 23);
+      final c = fakeContainer(clock: () => now);
+      c.read(selectedMonthProvider.notifier).prev();
+
+      now = DateTime(2027, 2, 1, 9);
+      c.read(selectedMonthProvider.notifier).catchUp();
+
+      expect(c.read(selectedMonthProvider), YearMonth.of(DateTime(2026, 12)));
+    });
+
+    test('지난 달을 보다 이번 달로 돌아왔으면 그다음에 바뀌는 달도 따라간다', () {
+      var now = DateTime(2027, 1, 15);
+      final c = fakeContainer(clock: () => now);
+      final months = c.read(selectedMonthProvider.notifier);
+      months.prev();
+      months.next();
+
+      now = DateTime(2027, 2, 1);
+      months.catchUp();
+
+      expect(c.read(selectedMonthProvider), YearMonth.of(now));
+    });
+  });
+
   test('거래를 추가하면 최근 6개월 추이에도 반영된다', () async {
     final c = fakeContainer(server: await _server());
     expect((await c.read(selfTrendProvider.future)).last.expense, 0);

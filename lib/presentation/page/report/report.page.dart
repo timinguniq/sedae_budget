@@ -58,7 +58,9 @@ class ReportPage extends ConsumerWidget {
 
               // ── 이달의 발견 ──────────────────────────────────────
               MonthlyInsightCard(
-                body: _insightBody(context, insight),
+                body: o.standing is PeerPending
+                    ? const TextSpan(text: peerPendingText)
+                    : _insightBody(context, insight),
                 sub: insight?.comparison.insightSub,
               ),
 

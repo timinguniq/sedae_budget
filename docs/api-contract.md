@@ -134,3 +134,4 @@
 - `avgByCategory` 키는 `categoryId` 문자열("1"~"19"), 값은 정수. 빠진 분류는 또래 값이 없다는 뜻이다.
 - `samples`는 월지출 분포, 오름차순 정수, 최대 99개.
 - 앱은 모르는 분류 키를 버린다(서버가 분류를 늘려도 또래 부분 전체가 실패하지 않는다).
+- 또래가 모자라면 `avgMonthlyExpense`·`avgSavingsRate`는 0, `avgByCategory`·`samples`는 빈 값이다. 앱은 견주지 않고 집계 중이라고 보인다. `/v1/peer/generations`의 0도 값이 없다는 뜻이다.
