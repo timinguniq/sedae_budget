@@ -46,16 +46,18 @@ flutterfire configure --platforms=android,ios --android-package-name=com.devjj.p
 
 - 이 명령이 바꾼 Gradle·Xcode 설정은 커밋한다. 그 뒤로는 `google-services.json`과 `GoogleService-Info.plist`가 없는 곳에서 앱이 빌드되지 않는다.
 - 앱을 켜서 로그에 `Firebase unavailable`이 없는지 본다.
-- 개인정보처리방침에 더한다: 수집 항목에 "앱 사용 · 자동 · 오류 기록, 이용 통계", 처리 위탁에 "Google LLC · 오류 기록과 이용 통계(Firebase)".
+- 앱과 블로그의 개인정보처리방침에 더한다: 수집 항목에 "앱 사용 · 자동 · 오류 기록, 이용 통계", 처리 위탁에 "Google LLC · 오류 기록과 이용 통계(Firebase)".
 
 ## 5. 약관과 개인정보처리방침
 
 본문은 `asset/legal/legal_content.json`이다. 법률 검토를 받지 않은 글이다.
 
-- 시행일(`effectiveDate`)을 출시하는 날로 바꾼다.
-- **웹에서 볼 수 있는 개인정보처리방침 주소**를 만든다. Play와 App Store가 모두 요구한다. 앱 안의 화면으로는 안 된다.
-- **웹에서 탈퇴를 요청할 수 있는 주소**를 만든다. Play가 요구한다.
-- 서버나 nginx에 접속 기록(IP 주소)을 남기면 수집 항목에 적는다.
+- 시행일을 출시하는 날로 바꾼다. 앱의 `effectiveDate`와 블로그 글의 시행일을 함께 바꾼다.
+- 스토어에 적는 주소는 둘이다. Play가 둘 다, App Store가 개인정보처리방침을 요구한다.
+  - 개인정보처리방침: `https://blog.devjj.co.kr/sedae-budget-privacy/`
+  - 탈퇴 요청(Play의 계정 삭제 URL): `https://blog.devjj.co.kr/sedae-budget-account-delete/`
+- **앱의 본문을 고치면 블로그의 글도 함께 고친다.** 블로그 글이 더 자세하다. 원본과 올리는 스크립트는 저장소 밖 `~/Documents/deploy/sedae_budget/`에 있다.
+- 탈퇴 페이지는 이메일 요청을 본인 확인 뒤 10일 안에 처리한다고 약속한다. 서버에 관리 화면이 없으므로 DB에서 직접 지운다.
 
 ## 6. iOS
 
@@ -64,7 +66,7 @@ flutterfire configure --platforms=android,ios --android-package-name=com.devjj.p
 
 ## 7. 스토어 양식
 
-개인정보처리방침과 같게 적는다: 소셜 계정 식별자, 닉네임, 나이대, 월 소득, 지출 기록, 광고 식별자(Android).
+개인정보처리방침과 같게 적는다: 소셜 계정 식별자, 닉네임, 나이대, 월 소득, 가계부 기록(지출·수입), 접속 기록(IP 주소), 광고 식별자(Android).
 약관에서 만 14세 미만은 가입할 수 없다고 했으므로 대상 연령도 그에 맞춘다.
 
 ## 8. 빌드와 확인

@@ -70,9 +70,17 @@ void main() {
     expect(privacy.sections, hasLength(7));
 
     final table = privacy.sections.first.blocks.single as LegalTable;
-    expect(table.rows.map((r) => r.name), ['로그인', '프로필', '지출 기록', '광고']);
-    expect(table.rows.map((r) => r.badge), ['필수', '필수', '필수', '자동']);
+    expect(table.rows.map((r) => r.name), [
+      '로그인',
+      '프로필',
+      '지출 기록',
+      '접속 기록',
+      '광고',
+    ]);
+    expect(table.rows.map((r) => r.badge), ['필수', '필수', '필수', '자동', '자동']);
     expect(table.rows.first.detail, '소셜 계정 식별자, 닉네임, 연결 해제용 토큰(네이버·Apple)');
+
+    expect(table.rows[2].detail, '지출·수입의 금액, 날짜, 카테고리, 메모');
 
     final kv = privacy.sections.last.blocks.single as LegalKeyValues;
     expect(kv.rows.map((r) => r.label), ['담당', '이메일']);

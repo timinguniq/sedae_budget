@@ -74,7 +74,7 @@ void main() {
     }
     expect(find.text('계정 · 나이대 · 소득 · 지출'), findsOneWidget);
     expect(find.text('필수'), findsNWidgets(3));
-    expect(find.text('자동'), findsOneWidget);
+    expect(find.text('자동'), findsNWidgets(2));
     expect(find.text('소셜 계정 식별자, 닉네임, 연결 해제용 토큰(네이버·Apple)'), findsOneWidget);
   });
 
@@ -140,7 +140,7 @@ void main() {
     ); // coral
     expect(_badgeBackground(t, '필수'), const Color(0xFFFEF0EB)); // coralTint
     expect(
-      _textColor(t, find.text('자동')),
+      _textColor(t, find.text('자동').first),
       const Color(0xFFA8A099),
     ); // textFaint
     expect(_badgeBackground(t, '자동'), const Color(0xFFF1ECE4)); // segBg
@@ -190,7 +190,7 @@ void main() {
     ); // coral
     expect(_badgeBackground(t, '필수'), const Color(0xFF3A241C)); // coralTint
     expect(
-      _textColor(t, find.text('자동')),
+      _textColor(t, find.text('자동').first),
       const Color(0xFF8C857D),
     ); // textFaint
     expect(_badgeBackground(t, '자동'), const Color(0xFF241F1B)); // segBg
