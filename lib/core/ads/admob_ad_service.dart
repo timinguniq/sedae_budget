@@ -111,7 +111,8 @@ class AdMobAdService implements AdService {
     try {
       await ad.show();
       // 띄울 화면이 없으면 SDK는 띄우지도 알리지도 않는다. 그때 시작 화면에 갇히지 않게 한다.
-      await shown.future.timeout(const Duration(seconds: 2));
+      // 느린 기기에서 늦게 뜬 광고가 홈을 덮지 않도록 넉넉히 기다린다.
+      await shown.future.timeout(const Duration(seconds: 5));
       await closed.future;
     } catch (e, s) {
       _logger.w('앱 오프닝 광고 표시 예외: $e', stackTrace: s);
