@@ -9,11 +9,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 final locator = GetIt.instance;
 
 /// 서버에 닿는 저장소 다섯(인증·프로필·거래·카테고리·또래 통계). 조립은 [ServerRepositories]가 한다.
-/// 빌드 환경이 local이면 Stub API가 서버 대신 답한다.
-void configureServerDependencies(AuthTokenStore tokenStore) {
+/// 환경은 빌드할 때 정한 것이다(테스트만 [env]로 바꾼다). local이면 Stub API가 서버 대신 답한다.
+void configureServerDependencies(
+  AuthTokenStore tokenStore, {
+  AppEnvironment? env,
+}) {
   if (locator.isRegistered<AuthRepository>()) return;
   final server = ServerRepositories.connect(
-    env: AppEnvironment.current,
+    env: env ?? AppEnvironment.current,
     tokenStore: tokenStore,
     localServer: () => StubApiInterceptor(store: SharedPrefsStubStateStore()),
   );

@@ -224,4 +224,21 @@ void main() {
     expect(first.calls, 2);
     expect(done, [1]);
   });
+
+  testWidgets('사용자가 그만둔 것은 실패로 알리지 않고, 다시 보낼 수 있다', (t) async {
+    final request = _Request();
+    final failures = <String>[];
+    await _pump(t, _Host(request, onFailure: failures.add));
+    await t.tap(_button);
+    await t.pump();
+    request.reply.complete(
+      const Result.failure(
+        ErrorResult(reason: FailureReason.canceled, message: ''),
+      ),
+    );
+    await t.pump();
+    expect(find.byType(SnackBar), findsNothing);
+    expect(failures, isEmpty);
+    expect(find.text('보내기'), findsOneWidget);
+  });
 }

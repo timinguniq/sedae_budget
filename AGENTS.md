@@ -8,6 +8,7 @@ Claude Code와 Codex가 함께 읽는 **작업 지침**이다. 두 도구 모두
 - 구조와 의존성 규칙: `docs/architecture.md`
 - 테스트 규칙: `test/README.md`
 - 하네스(검사·훅·CI) 설명과 실패 해결법: `docs/harness.md`
+- 소셜 로그인 키 준비: `docs/social-login.md`
 
 ---
 
@@ -96,7 +97,8 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 | 코드 생성(freezed·json_serializable·retrofit) | `dart run build_runner build` |
 | 커밋 대상 검사(게이트) | `bash tool/commit_gate.sh` |
 | 하네스 자체 테스트 | `python3 -m unittest discover -s tool/test -p '*_test.py' -v` |
-| 앱 실행 | `flutter run` (환경 지정은 `--dart-define=env=<이름>`. 지정하지 않으면 local, 모르는 이름이면 시작할 때 멈춘다) |
+| 앱 실행(Stub, 키 필요 없음) | `flutter run --dart-define=env=local` |
+| 앱 실행(운영 서버) | `flutter run --dart-define-from-file=social.env` (`docs/social-login.md`. 환경을 지정하지 않으면 prod, 모르는 이름이면 시작할 때 멈춘다) |
 
 - 포맷 정책: `dart format` 기본 설정(80열)을 그대로 쓴다. 게이트가 어긋난 파일을 차단하므로 커밋 전에 `dart format lib test`를 실행한다.
 - 분석 정책: **오류와 경고를 차단**한다. 정보는 허용하지만 새로 늘리지 않는다.

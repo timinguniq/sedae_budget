@@ -28,4 +28,31 @@ void main() {
     );
     expect(lines.join('\n'), contains('/v1/auth/login'));
   });
+
+  // Stub 토큰은 Stub 서버만 받는다. 진짜 서버에는 소셜 SDK가 준 것만 보낸다.
+  test('제공자마다 제 SDK로 로그인한다', () {
+    final sdks = ServerRepositories.socialSdks();
+    expect(sdks.keys, unorderedEquals(AuthProvider.values));
+    expect(sdks[AuthProvider.kakao], isA<KakaoLogin>());
+    expect(sdks[AuthProvider.naver], isA<NaverLogin>());
+    expect(sdks[AuthProvider.google], isA<GoogleLogin>());
+    expect(sdks[AuthProvider.apple], isA<AppleLogin>());
+  });
+
+  test('local이 아니면 소셜 SDK로 로그인한다', () async {
+    final faults = ServerFaults();
+    final server = ServerRepositories.connect(
+      env: AppEnvironment.prod,
+      tokenStore: MemoryAuthTokenStore(),
+      localServer: StubApiInterceptor.new,
+      beforeServer: [faults],
+      requestLog: false,
+    );
+    for (final provider in AuthProvider.values) {
+      // 테스트에는 SDK도 키도 없다.
+      final failure = (await server.auth.signIn(provider)).failureOrNull;
+      expect(failure?.reason, FailureReason.unknown, reason: provider.name);
+    }
+    expect(faults.count('POST', '/v1/auth/login'), 0);
+  });
 }

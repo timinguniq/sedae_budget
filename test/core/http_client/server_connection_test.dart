@@ -48,8 +48,10 @@ Future<List<String>> _printed(Future<void> Function() body) async {
 }
 
 void main() {
-  test('환경 이름이 없으면 local(Stub)이다', () {
-    expect(AppEnvironment.parse(''), AppEnvironment.local);
+  // 아무것도 지정하지 않은 빌드가 스토어에 올라가도 Stub으로 돌지 않게 한다.
+  test('환경 이름이 없으면 운영 서버(prod)다', () {
+    expect(AppEnvironment.parse(''), AppEnvironment.prod);
+    expect(AppEnvironment.prod.server, 'https://sedae-budget-api.devjj.co.kr');
     expect(AppEnvironment.parse('dev'), AppEnvironment.dev);
   });
 

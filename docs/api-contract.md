@@ -1,11 +1,11 @@
 # API 계약 v1
 
-앱과 서버(지금은 앱 안의 Stub, 앞으로 Gleam 서버)가 지키는 HTTP 계약이다.
+앱과 서버([sedae_budget_rust](https://github.com/timinguniq/sedae_budget_rust), local 환경에서는 앱 안의 Stub)가 지키는 HTTP 계약이다.
 
 **기준은 `test/contract/api_contract.dart`다.** 이 문서는 그 suite가 강제하는 내용을 설명한다. 둘이 다르면 suite가 맞고 문서를 고친다. 계약을 바꿀 때는 suite와 이 문서, Stub(`lib/data/data_source/remote/stub/`)을 함께 바꾼다.
 
 - suite는 경로·바디를 앱 코드(`ApiPath`·DTO)를 쓰지 않고 문자열 그대로 적는다. 앱과 Stub이 같은 오타를 나눠 가져도 드러나게 하기 위해서다.
-- 지금은 Stub에만 돌린다(`test/contract/stub_contract_test.dart`). 실제 서버에 돌리려면 그 서버를 겨냥하는 `ContractTarget`을 하나 더 만든다. 서버가 테스트 로그인(`idToken`)을 어떻게 받아들일지는 그때 정한다.
+- 이 저장소에서는 Stub에 돌린다(`test/contract/stub_contract_test.dart`). 실제 서버는 서버 저장소의 CI가 같은 suite를 돌린다. 그때 서버는 시험 모드(`SOCIAL_LOGIN=test`)라 아무 `idToken`이나 받는다.
 
 ## 공통 규칙
 
@@ -24,6 +24,7 @@
 |---|---|---|
 | 400 | `VALIDATION` | 바디·쿼리가 아래 규칙에 맞지 않는다 |
 | 401 | (서버가 정함. Stub은 `AUTH_002` · `AUTH_004`) | 토큰이 없다 · 토큰이 틀렸다 |
+| 401 | `SOCIAL_REFUSED` | 로그인에서만. 소셜 로그인을 믿을 수 없다(Stub은 내지 않는다) |
 | 403 | `CATEGORY_IMMUTABLE` | 기본 분류를 사용자 카테고리 경로로 건드렸다 |
 | 404 | `PROFILE_NOT_FOUND` | 아직 프로필을 만들지 않았다 |
 | 404 | `NOT_FOUND` | 없는 경로·거래·카테고리 |
@@ -85,7 +86,23 @@
 - 그 사용자가 모든 기기에서 받은 토큰을 더 쓸 수 없다(401). 다른 사용자의 토큰과 데이터는 그대로다.
 - 같은 소셜 계정으로 다시 로그인하면 프로필·거래·사용자 카테고리가 없는 새 계정이다.
 - 이미 합산된 또래 통계는 개인을 알아볼 수 없어 남긴다(개인정보처리방침 3항).
-- **출시 전에 할 일 — 소셜 로그인 연결 해제**: 카카오·네이버·Google·Apple 쪽의 앱 연결은 아직 끊지 않는다. 지금의 소셜 로그인은 Stub이라 끊을 연결이 없다. 소셜 SDK를 붙일 때 함께 만들고, 앱과 서버 중 어디에서 끊을지(서버가 끊으려면 id_token 말고 무엇을 받아야 하는지) 그때 이 계약에 정한다.
+- 소셜 로그인의 연결은 **서버가** 끊고 나서 계정을 지운다. 끊지 못해도 탈퇴는 된다(서버 기록에만 남는다). 앱은 아무것도 하지 않는다.
+
+### 로그인
+
+`idToken`은 서버가 누구인지 확인하는 데 쓰는 값이다. 이름과 달리 id_token이 아닌 곳도 있다.
+
+| `provider` | 앱이 보내는 것 | 서버가 확인하는 법 | 탈퇴할 때 |
+|---|---|---|---|
+| `kakao` | id_token | 서명과 받는 앱(네이티브 앱 키) | 어드민 키로 연결 해제 |
+| `naver` | refresh token | 우리 앱의 비밀값으로 access token으로 바꿔 프로필을 읽는다. 다른 앱의 토큰은 바뀌지 않는다 | 담아 둔 refresh token으로 연결 해제 |
+| `google` | id_token | 서명과 받는 앱(웹 클라이언트 ID) | 끊을 것이 없다(받은 권한이 없다) |
+| `apple` | authorization code(한 번만, 5분 안에) | 서버의 키로 토큰으로 바꾼다 | 그때 받은 refresh token을 폐기 |
+
+- 네이버 SDK는 id_token을 주지 않고, Apple은 id_token으로는 연결을 끊을 수 없어서 이렇게 정했다(2027-01-02).
+- 확인하지 못하면 401 `SOCIAL_REFUSED`, 소셜 서비스가 고장이면 500이다. 계정은 만들어지지 않는다.
+- 별명을 받지 못하면 서버가 "카카오 사용자"처럼 짓는다.
+- 키를 준비하는 법은 `docs/social-login.md`에 있다.
 
 ### 프로필
 

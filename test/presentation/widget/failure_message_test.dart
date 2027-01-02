@@ -47,6 +47,14 @@ void main() {
     );
   });
 
+  // 로그인하다 받은 401은 세션이 없다는 뜻이 아니라, 서버가 소셜 로그인을 믿지 않았다는 뜻이다.
+  test('로그인하다 거부되면 로그인이 필요하다고 하지 않는다', () {
+    expect(
+      failureMessage(UserAction.signIn, _f(FailureReason.unauthorized)),
+      '로그인하지 못했어요. 소셜 로그인을 확인하지 못했어요. 다시 시도해 주세요',
+    );
+  });
+
   test('모든 실패 이유가 문구를 가진다', () {
     const reasons = {
       FailureReason.offline: '인터넷에 연결되어 있지 않아요',
@@ -57,6 +65,7 @@ void main() {
       FailureReason.conflict: '이미 같은 항목이 있어요',
       FailureReason.invalid: '입력한 값을 확인해 주세요',
       FailureReason.unauthorized: '로그인이 필요해요',
+      FailureReason.canceled: '취소했어요',
       FailureReason.unknown: '문제가 생겼어요. 잠시 후 다시 시도해 주세요',
     };
     expect(reasons.keys.toSet(), FailureReason.values.toSet());

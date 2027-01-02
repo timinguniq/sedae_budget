@@ -14,5 +14,8 @@ import UIKit
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     engineBridge.pluginRegistry.registrar(forPlugin: "AppleLogo")?
       .register(AppleLogoFactory(), withId: AppleLogoFactory.viewType)
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "NaverLogin") {
+      NaverLogin.register(with: registrar)
+    }
   }
 }
