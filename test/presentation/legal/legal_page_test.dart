@@ -75,7 +75,7 @@ void main() {
     expect(find.text('계정 · 나이대 · 소득 · 지출'), findsOneWidget);
     expect(find.text('필수'), findsNWidgets(3));
     expect(find.text('자동'), findsOneWidget);
-    expect(find.text('소셜 계정 식별자, 닉네임, 이메일'), findsOneWidget);
+    expect(find.text('소셜 계정 식별자, 닉네임, 연결 해제용 토큰(네이버·Apple)'), findsOneWidget);
   });
 
   testWidgets('탭을 바꾸면 본문이 바뀌고 스크롤이 맨 위로 간다', (t) async {
@@ -145,7 +145,7 @@ void main() {
     ); // textFaint
     expect(_badgeBackground(t, '자동'), const Color(0xFFF1ECE4)); // segBg
     expect(
-      _textColor(t, find.text('[담당자 이름]')),
+      _textColor(t, find.text('devjj')),
       const Color(0xFFC2BAB2),
     ); // kv 값 arrow
   });
@@ -195,7 +195,7 @@ void main() {
     ); // textFaint
     expect(_badgeBackground(t, '자동'), const Color(0xFF241F1B)); // segBg
     expect(
-      _textColor(t, find.text('[담당자 이름]')),
+      _textColor(t, find.text('devjj')),
       const Color(0xFF5A534C),
     ); // kv 값 arrow
   });
